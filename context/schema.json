@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Shared Agent Context Map v1",
+  "type": "object",
+  "required": ["version", "updated_at", "projects", "facts", "pending"],
+  "properties": {
+    "version": {"type": "integer", "const": 1},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "projects": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name", "status", "summary", "completed", "next", "updated_at"],
+        "properties": {
+          "name": {"type": "string"},
+          "root": {"type": "string"},
+          "status": {"type": "string", "enum": ["active", "paused", "archived", "blocked"]},
+          "summary": {"type": "string"},
+          "completed": {"type": "array", "items": {"type": "string"}},
+          "next": {"type": "array", "items": {"type": "string"}},
+          "links": {
+            "type": "object",
+            "properties": {
+              "repo": {"type": "string"},
+              "gcp": {"type": "string"},
+              "service": {"type": "string"}
+            },
+            "additionalProperties": {"type": "string"}
+          },
+          "owners": {"type": "array", "items": {"type": "string"}},
+          "updated_at": {"type": "string", "format": "date-time"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "facts": {"type": "object", "additionalProperties": {"type": "string"}},
+    "pending": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

@@ -19,7 +19,9 @@ app = FastAPI(
 STRIPE_ACCOUNT_ID = os.getenv("STRIPE_ACCOUNT_ID", "acct_1SaLhrK0SmOAVeBS")
 OPENCLAW_URL = os.getenv("OPENCLAW_URL", "http://127.0.0.1:18889")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "7023239757")
-LEADS_LOG_PATH = Path(r"C:\Users\jayla\data\leads.jsonl")
+LEADS_LOG_PATH = Path(os.getenv("LEADS_LOG_PATH",
+    r"C:\Users\jayla\data\leads.jsonl" if os.name == "nt"
+    else "/mnt/c/Users/jayla/data/leads.jsonl"))
 
 MATERIAL_RATES = {
     "cedar_privacy": {"rate": 42.50, "name": "6ft Western Red Cedar Privacy", "warranty_years": 10},

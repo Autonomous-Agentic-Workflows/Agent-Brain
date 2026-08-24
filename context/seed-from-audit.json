@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "updated_at": "2026-08-21T06:39:28Z",
+  "projects": {
+    "fence-tool": {
+      "name": "The Fence Tool (208 F&G Estimator)",
+      "root": "C:\\Users\\jayla\\Agent-Brain",
+      "status": "active",
+      "summary": "FastAPI quote engine + Stripe invoicing for 208 Fence and Gate. Live Stripe acct acct_1SaLhrK0SmOAVeBS.",
+      "completed": [
+        "Quote engine with material/gate rates",
+        "Lead logging to leads.jsonl",
+        "Stripe live: first revenue $217 GMV, $21.70 take (10%)",
+        "ReflexBus NEW_FENCE_LEAD hook on :18889",
+        "Enterprise Cloud Run deploy: https://enterprise-app-464046919021.us-central1.run.app (HTTP 200)"
+      ],
+      "next": [
+        "Serve estimator UI from app (out of Downloads)",
+        "Stripe webhooks to :18892",
+        "Leads -> BigQuery",
+        "Quote PDF/email path"
+      ],
+      "links": {
+        "gcp": "gen-lang-client-0999709111",
+        "service": "enterprise-app-464046919021.us-central1.run.app"
+      },
+      "owners": [
+        "conor-ops"
+      ],
+      "updated_at": "2026-08-21T06:39:28Z"
+    },
+    "master-recovery-2": {
+      "name": "MasterRecovery2",
+      "root": "C:\\Users\\jayla\\MasterRecoveryAgents\\archive",
+      "status": "archived",
+      "summary": "Superseded recovery scripts (old_clawdbot/old_jarvis/old_scripts).",
+      "completed": [
+        "Archived under MasterRecoveryAgents/archive"
+      ],
+      "next": [],
+      "links": {},
+      "owners": [
+        "conor-ops"
+      ],
+      "updated_at": "2026-08-21T06:39:28Z"
+    },
+    "master-recovery-3": {
+      "name": "MasterRecovery3",
+      "root": "C:\\Users\\jayla\\MasterRecoveryAgents",
+      "status": "active",
+      "summary": "BTC/LTC seed+passphrase recovery orchestration. Config-driven secrets, redacting logger, AddressDeriver BIP44/49/84, unified LLM router.",
+      "completed": [
+        "config/recovery.json git-ignored secrets pattern",
+        "Redacting logger",
+        "AddressDeriver (BIP44/49/84 x160)",
+        "Unified LLM router (Ollama->Vertex->OpenRouter->Together)",
+        "CI: copilot-setup-steps + gemini-dispatch",
+        "First recovery hit Feb 26 (1 BTC)"
+      ],
+      "next": [
+        "Report results into shared map"
+      ],
+      "links": {},
+      "owners": [
+        "conor-ops"
+      ],
+      "updated_at": "2026-08-21T06:39:28Z"
+    },
+    "agent-hub-mr4": {
+      "name": "agent-hub / vertex_orchestrator (MasterRecovery4)",
+      "root": "C:\\Users\\jayla\\agent-hub",
+      "status": "active",
+      "summary": "CrewAI+AutoGen+Aider on Vertex gemini-2.5-pro. Orchestrator API :8000. Workload Identity Federation (no static keys), zero retention, GDPR aware. 31/31 tests.",
+      "completed": [
+        "CrewAI 0.95 / AutoGen 0.7.5 / Aider 0.86.2 live",
+        "Orchestrator :8000 with /execute /batch /recovery/*",
+        "31/31 tests",
+        "4 GCP projects wired (MR4 primary)"
+      ],
+      "next": [
+        "Deploy Sentinel DR (configs ready)",
+        "Consume shared context map on agent start",
+        "SSE mesh across ReflexBus"
+      ],
+      "links": {
+        "gcp": "master-recovery-hub-2026",
+        "service": "localhost:8000"
+      },
+      "owners": [
+        "conor-ops"
+      ],
+      "updated_at": "2026-08-21T06:39:28Z"
+    },
+    "agent-brain": {
+      "name": "Agent-Brain (208 F&G Business Engine)",
+      "root": "C:\\Users\\jayla\\Agent-Brain",
+      "status": "active",
+      "summary": "Autonomous business engine API; ALSO canonical home of the shared agent context map (decided 2026-08-20).",
+      "completed": [
+        "Quote/Stripe service live",
+        "Shared context map: schema + contextmap.py + 8/8 tests",
+        "ROADMAP.md generated"
+      ],
+      "next": [
+        "Junction agent-hub/context -> here",
+        "Wire Cloud Run service to read map"
+      ],
+      "links": {},
+      "owners": [
+        "conor-ops"
+      ],
+      "updated_at": "2026-08-21T06:39:28Z"
+    },
+    "reflexbus": {
+      "name": "ReflexBus",
+      "root": ":18889",
+      "status": "active",
+      "summary": "Multi-channel agent bus: billing/workers/loops/firecrawl/cloud_escalation. A2A bus on :18890.",
+      "completed": [
+        "Live on :18889",
+        "A2A multi-agent bus :18890 online"
+      ],
+      "next": [
+        "SSE mesh to full agent fleet"
+      ],
+      "links": {},
+      "owners": [
+        "conor-ops"
+      ],
+      "updated_at": "2026-08-21T06:39:28Z"
+    },
+    "finance-cluster": {
+      "name": "Finance cluster (Solventless/Numera2/FlowState/Klarity)",
+      "root": "multiple",
+      "status": "blocked",
+      "summary": "Four finance apps the user wants merged. Klarity fixed. Merge target undecided.",
+      "completed": [
+        "Klarity fixed"
+      ],
+      "next": [
+        "DECISION NEEDED: merge target repo",
+        "Execute merge"
+      ],
+      "links": {},
+      "owners": [
+        "conor-ops"
+      ],
+      "updated_at": "2026-08-21T06:39:28Z"
+    }
+  },
+  "facts": {
+    "accounts.conor-ops": "13 repos: OmniDev, Numera2, CrewAI/AutoGen, Agent-AutoAccept",
+    "accounts.yajlang": "8 repos: Fence Estimator, Payroll, Culina, ParlayVisionAi, sdupes",
+    "accounts.bettercutslawncare-ui": "2 repos: antigravity-sdk-python, Neurite Graph-of-Thought",
+    "accounts.Autonomous-Agentic-Workflows": "64 repos org (Agent Brain, Council, Vertex Orchestrator, MasterRecovery, SDKs)",
+    "ecosystem.total_repos": "87",
+    "ecosystem.merkle_state_hash": "2013fc01f4b86a6a1e91bf5b20bf825ddb7d1bcfba194c5c73e9a8e11c27a72d",
+    "ecosystem.audit_sink": "BigQuery dr_state.audit_logs (SHA-256 Merkle)",
+    "ecosystem.gateway_cockpit": "http://127.0.0.1:3000/portal",
+    "ecosystem.a2a_bus": "http://127.0.0.1:18890/",
+    "infra.bridge": "Win11 C:\\Users\\jayla <-> AlmaLinux-10 WSL /home/conor-ops",
+    "python.vertex_venv": "3.11.15 (NOT system 3.14)"
+  },
+  "pending": [
+    "Wire SSE mesh across agents/ReflexBus",
+    "Stripe webhook receiver on :18892",
+    "DCC security review",
+    "DevGate completion",
+    "Finance cluster merge decision + execution",
+    "Sentinel DR deployment",
+    "Merge other agent's context_map.json when its path is located"
+  ]
+}
