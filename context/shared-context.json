@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-08-21T22:34:56Z",
+  "updated_at": "2026-08-24T22:34:15Z",
   "projects": {
     "fence-tool": {
       "name": "The Fence Tool (208 F&G Estimator)",
@@ -196,7 +196,7 @@
         "orchestrate: 0 agents scanned, 0 items, 0 redactions",
         "orchestrate: 4 agents scanned, 0 items, 0 redactions"
       ],
-      "updated_at": "2026-08-21T22:34:56Z"
+      "updated_at": "2026-08-24T22:34:15Z"
     }
   },
   "facts": {
@@ -224,5 +224,14 @@
     "[user action] Sentinel go-live: DRY_RUN=false + SENTINEL_DR_ENV=production + restart sentinel-dr.timer (after explicit approval)",
     "Consolidate 3-copy duplicates: phase2_fleet_runner.py + unified_gateway.py to lib/ with symlinks",
     "Platform-guard MasterRecovery3/autonomous-recovery + clawdbot entry scripts (Windows-only under WSL)"
-  ]
+  ],
+  "agent-brain": {
+    "run_id": "qrun_1787610218187_0daa28f4",
+    "session_id": "test_distill_sess",
+    "topology": "sequential",
+    "total_steps": 12,
+    "completed_steps": 12,
+    "total_duration_ms": 630.1145553588867,
+    "emitted_at": "2026-08-24T22:23:38.817504+00:00"
+  }
 }
