@@ -6,7 +6,7 @@ Created for Conor Gomes / Autonomous-Agentic-Workflows.
 
 **Moved.** The unified agent memory is Origin `conor-gomes/agent-brain`. See [SOURCE_OF_TRUTH.md](SOURCE_OF_TRUTH.md).
 
-The `context/` tree here (`shared-context.json`, `contextmap.py`, `wiki/`) is a **legacy snapshot** from Aug 2026. Ingest it into Origin with `consolidate`; do not treat this JSON file as live SoT going forward.
+The `context/` tree here (`shared-context.json`, `contextmap.py`, `wiki/`) is a **legacy snapshot** from Aug 2026. Adapter snippets under `context/adapters/` are retired and point at Origin. Ingest the snapshot from the Origin checkout with `consolidate` (absolute path to this repo's `context/`); do not treat the JSON here as live SoT.
 
 ## What still lives here
 
