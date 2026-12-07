@@ -1,11 +1,18 @@
-<div align="center">
+# Agent-Brain (legacy shared map + fence business API)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Created for Conor Gomes / Autonomous-Agentic-Workflows.
 
-  <h1>Built with AI Studio</h2>
+## Memory source of truth
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+**Moved.** The unified agent memory is Origin `conor-gomes/agent-brain`. See [SOURCE_OF_TRUTH.md](SOURCE_OF_TRUTH.md).
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+The `context/` tree here (`shared-context.json`, `contextmap.py`, `wiki/`) is a **legacy snapshot** from Aug 2026. Ingest it into Origin with `consolidate`; do not treat this JSON file as live SoT going forward.
 
-</div>
+## What still lives here
+
+- Fence / 208 F&G business engine pieces (`main.py`, Stripe webhook helpers, audit services)
+- Docs under `docs/` for webhook setup (no secret values)
+
+## Safety
+
+Do not commit recovery mnemonics, WIF keys, or live API secrets. Wallet recovery material belongs outside git (Linear ORC-20 / ORC-22).
