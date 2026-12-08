@@ -1,0 +1,42 @@
+name: workflow-sync-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workflow-sync-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync-check:
+    name: manifest-snapshots-and-markers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate manifest and fleet snapshots
+        run: python workflow/sync_shared_context.py validate --strict
+
+      - name: Compile fleet tooling
+        run: python -m py_compile workflow/sync_shared_context.py
+
+      - name: Scan for unresolved Git conflict markers
+        shell: bash
+        run: |
+          if git grep -nE '^(<<<<<<<\s|<<<<<<<$|=======$|>>>>>>>\s|>>>>>>>\$)' -- . ':(exclude).gitignore'; then
+            echo 'Unresolved Git conflict markers found in tracked files.'
+            exit 1
+          fi
+          echo 'No unresolved Git conflict markers found.'
