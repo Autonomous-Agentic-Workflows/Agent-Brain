@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Autonomous Agentic Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0f17;--panel:#111827;--panel2:#0d1320;--line:#1f2937;--text:#e5e7eb;--muted:#94a3b8;--accent:#38bdf8;--ok:#34d399;--warn:#fbbf24;--bad:#fb7185}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui, Segoe UI, Roboto, sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+header.hero{padding:64px 24px 40px;max-width:1080px;margin:0 auto}
+.kicker{letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-size:12px;font-weight:700}
+h1{margin:12px 0 8px;font-size:clamp(30px,5vw,46px);line-height:1.1}
+.sub{color:var(--muted);max-width:70ch}
+.hero-actions{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:10px 16px;border-radius:10px;font-weight:600;border:1px solid var(--line)}
+.btn.primary{background:var(--accent);color:#0b1020;border-color:transparent}
+main{max-width:1080px;margin:0 auto;padding:0 24px 80px}
+section{margin-top:44px}
+h2{font-size:22px;margin:0 0 8px}
+.lede{color:var(--muted);margin:0 0 18px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
+.filters button[aria-pressed=\"true\"]{color:var(--text);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:14px;flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+.pill.ok{color:var(--ok);border-color:rgba(52,211,153,.4)}
+.pill.warn{color:var(--warn);border-color:rgba(251,191,36,.4)}
+.pill.bad{color:var(--bad);border-color:rgba(251,113,133,.4)}
+.pill.muted{color:var(--muted)}
+.links{display:flex;gap:14px;font-size:14px}
+.stage{margin-top:22px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stage ol{margin:10px 0 0 18px;color:var(--muted)}
+.stage strong{color:var(--text)}
+table.meta{width:100%;border-collapse:collapse;font-size:14px}
+table.meta td{padding:8px 10px;border-top:1px solid var(--line);color:var(--muted)}
+table.meta td:first-child{color:var(--text);font-weight:600;width:220px}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:24px;text-align:center;color:var(--muted);font-size:13px}
+code{color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="kicker">Autonomous Agentic Workflows</div>
+<h1>Autonomous Agentic Lab</h1>
+<p class="sub">A research and production lab for cross-provider agent workflows: orchestration fleets, recovery tooling, financial apps, and business SaaS, coordinated through one shared context hub.</p>
+<div class="hero-actions">
+<a class="btn primary" href="#projects">Browse projects</a>
+<a class="btn" href="#workflow">How the fleet runs</a>
+<a class="btn" href="#partner">Partner with us</a>
+<a class="btn" href="https://github.com/Autonomous-Agentic-Workflows/Agent-Brain">Hub repository</a>
+</div>
+</header>
+<main>
+<section id="projects">
+<h2>Projects</h2>
+<p class="lede">Registry mirrors the hub manifest. Filter by what the project does.</p>
+<div class="filters" id="filters"></div>
+<div class="grid" id="grid"></div>
+</section>
+<section id="workflow">
+<h2>How the fleet runs</h2>
+<p class="lede">Every clone, device, and provider stages its state as a snapshot; merges fold them into the fleet progress store.</p>
+<div class="stage">
+<ol>
+<li><strong>Snapshot</strong> — each device writes <code>workflow/snapshots/{device}.json</code>.</li>
+<li><strong>Merge</strong> — <code>python workflow/sync_shared_context.py merge</code>; stale states are skipped, history is appended.</li>
+<li><strong>Gate</strong> — CI validates manifest and snapshots and fails on unresolved conflict markers.</li>
+<li><strong>Ship</strong> — releases target Firebase, Cloud Run, and GitHub Pages from the hub.</li>
+</ol>
+</div>
+</section>
+<section id="status">
+<h2>Fleet task status</h2>
+<p class="lede">Machine-generated from <code>workflow/progress.json</code> at the last site build.</p>
+<div class="stage" style="padding:6px 10px">
+<table class="meta" id="tasks"></table>
+</div>
+</section>
+<section id="partner">
+<h2>Partner with the lab</h2>
+<p class="lede">The lab pairs production recovery tooling with applied agent fleets. We are actively seeking infrastructure credits, cloud partnerships, and applied research collaborations.</p>
+<div class="stage">
+<table class="meta">
+<tr><td>What we build</td><td>Cross-provider agent orchestration, wallet and data recovery tooling, business apps with live payments and cloud sync.</td></tr>
+<tr><td>What we need</td><td>Cloud credits, identity and payments partnerships, co-marketing for security tooling.</td></tr>
+<tr><td>Contact</td><td>Open a discussion in the hub repository or use the maintainer contact in the org profile.</td></tr>
+<tr><td>Brief</td><td><a href="https://github.com/Autonomous-Agentic-Workflows/Agent-Brain/blob/main/docs/FUNDING_PARTNERSHIP.md">Funding and partnership brief (hub repo)</a></td></tr>
+</table>
+</div>
+</section>
+</main>
+<footer>Built by the Autonomous Agentic Lab · status synced from <code>workflow/progress.json</code></footer>
+<script>
+const PROJECTS=[
+{name:"Agent-Brain",cat:"Platform",tag:"Live",ok:"ok",desc:"Coordination layer for the fleet: workflow manifest, agent message contract, shared-progress merge tool, lab website, and the 208 F and G business API.",href:"https://github.com/Autonomous-Agentic-Workflows/Agent-Brain",vis:"public"},
+{name:"local-recovery",cat:"Recovery",tag:"Active",ok:"ok",desc:"Sanitized MasterRecovery3 experiments, fleet orchestrators, worker agents, audit deliverables, and the drive-mirror protocol.",href:"https://github.com/Autonomous-Agentic-Workflows/local-recovery",vis:"private"},
+{name:"MasterRecovery3",cat:"Recovery",tag:"Active",ok:"ok",desc:"MasterRecovery3 platform: recovery runtime, drives inventory, and wallet verification workflows.",href:"https://github.com/Autonomous-Agentic-Workflows/MasterRecovery3",vis:"private"},
+{name:"MasterRecoveryAgents",cat:"Platform",tag:"Live",ok:"ok",desc:"Tightly scoped catalog of Agents, AI Models, and MCP Servers APIs for building autonomous systems.",href:"https://github.com/Autonomous-Agentic-Workflows/MasterRecoveryAgents",vis:"private"},
+{name:"JARVIS",cat:"Research",tag:"Active",ok:"ok",desc:"HuggingGPT controller and executor stack with EasyTool instructions and TaskBench evaluation, hardened with CI security checks.",href:"https://github.com/Autonomous-Agentic-Workflows/JARVIS",vis:"private"},
+{name:"Website-Builder",cat:"Business",tag:"Active",ok:"ok",desc:"208 Fence and Gate builder and SaaS hub: estimates, maps, AI assistant, Google Workspace integration, Firebase.",href:"https://github.com/Autonomous-Agentic-Workflows/Website-Builder",vis:"private"},
+{name:"Numera2",cat:"Business",tag:"Blocked",ok:"bad",desc:"Financial clarity app with Stripe checkout. Production merge conflicts pending resolution.",href:"https://github.com/Autonomous-Agentic-Workflows/Numera2",vis:"public"},
+{name:"fence-estimate-tool",cat:"Business",tag:"Active",ok:"ok",desc:"Fence estimating tool.",href:"https://github.com/Autonomous-Agentic-Workflows/fence-estimate-tool",vis:"private"},
+{name:"Klarity_Finance",cat:"Business",tag:"Active",ok:"ok",desc:"Klarity Finance application.",href:"https://github.com/Autonomous-Agentic-Workflows/Klarity_Finance",vis:"private"},
+{name:"agents-cli",cat:"Tooling",tag:"Live",ok:"ok",desc:"Fork of Google agents-cli: skills and CLI for building, evaluating, and deploying ADK agents.",href:"https://github.com/Autonomous-Agentic-Workflows/agents-cli",vis:"public"},
+{name:"council-of-high-intelligence",cat:"Tooling",tag:"Live",ok:"ok",desc:"18-persona multi-provider deliberation council under CC0.",href:"https://github.com/Autonomous-Agentic-Workflows/council-of-high-intelligence",vis:"public"}
+];
+const TASKS=[["audit-mock-placeholder-v1","done"],["audit-bleed-out-log-v1","done"],["audit-security-findings-v1","done"],["recovery-digest-v1","done"],["unified-workflow-hub","done"],["remediate-jarvis-test-yml-markers","done"],["remediate-numera2-conflicts","queued"],["remediate-secret-history-purge","queued"],["drive-mirror-authorization","queued"],["billing-locks-acknowledged","queued"],["lab-website-live","done"],["funding-partnership-brief","done"]];
+const grid=document.getElementById("grid"),filters=document.getElementById("filters"),tasksEl=document.getElementById("tasks");
+const cats=["All",...new Set(PROJECTS.map(p=>p.cat))];
+let active="All";
+cats.forEach(c=>{const b=document.createElement("button");b.textContent=c;b.setAttribute("aria-pressed",String(c===active));b.onclick=()=>{active=c;[...filters.children].forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render();};filters.appendChild(b);});
+function render(){grid.innerHTML="";PROJECTS.filter(p=>active==="All"||p.cat===active).forEach(p=>{const el=document.createElement("article");el.className="card";el.innerHTML='<span class="pill '+p.ok+'">'+p.tag+(p.vis==="private"?" · private":"")+'</span><h3>'+p.name+'</h3><p>'+p.desc+'</p><div class="links"><a href="'+p.href+'" target="_blank" rel="noopener">Repository &rarr;</a></div>';grid.appendChild(el);});}
+tasksEl.innerHTML=TASKS.map(t=>{const cls=t[1]==="done"?"ok":"muted";const label=t[1]==="done"?"Done":t[1]==="in_progress"?"In progress":"Queued";return '<tr><td>'+t[0]+'</td><td><span class="pill '+cls+'">'+label+'</span></td></tr>';}).join("");
+render();
+</script>
+</body>
+</html>
