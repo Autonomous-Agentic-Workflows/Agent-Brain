@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "name": "autonomous-agentic-workflows-unified",
+  "canonical_home": "Autonomous-Agentic-Workflows/Agent-Brain",
+  "shared_context_file": "context/shared-context.json",
+  "updated_at": "2026-12-08",
+  "providers": {
+    "github": {
+      "org": "Autonomous-Agentic-Workflows",
+      "api": "https://api.github.com",
+      "notes": "Repository of record for code, audits coordination, and the lab website source."
+    },
+    "linear": {
+      "workspace_url": "https://linear.app/orchestr8a",
+      "issue_prefix": "ORC",
+      "notes": "ORC-* issues referenced by repo docs. This workspace is not connected in the current tooling session; references are recorded as documentation until access is restored."
+    },
+    "google_workspace": {
+      "services": ["drive", "sheets", "gmail", "calendar", "forms"],
+      "status": "connector-available",
+      "notes": "Used by 208 Fence and Gate SaaS features and workflow mirrors."
+    },
+    "google_cloud": {
+      "services": ["firebase", "cloud-run", "gemini"],
+      "status": "configured-per-project",
+      "notes": "Firebase projects for Website-Builder/Numera2; Cloud Run for Agent-Brain fence API."
+    },
+    "stripe": {
+      "status": "payment-link-active",
+      "notes": "Numera2 uses a live Stripe payment link; Agent-Brain hosts the webhook receiver contract."
+    },
+    "huggingface": {
+      "status": "inference-token-via-env",
+      "notes": "JARVIS HuggingGPT expert model execution."
+    }
+  },
+  "repositories": {
+    "Agent-Brain": {
+      "role": "central-hub",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/Agent-Brain",
+      "visibility": "public",
+      "description": "Unified workflow hub, shared-context store, lab website, fence business API."
+    },
+    "local-recovery": {
+      "role": "recovery-workspace",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/local-recovery",
+      "visibility": "private",
+      "description": "Sanitized MasterRecovery3 experiments, agent coordination utilities, audit deliverables."
+    },
+    "MasterRecovery3": {
+      "role": "recovery-platform",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/MasterRecovery3",
+      "visibility": "private",
+      "description": "MasterRecovery3 platform; fleet configs and recovery runtime live in local clones."
+    },
+    "MasterRecoveryAgents": {
+      "role": "catalog",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/MasterRecoveryAgents",
+      "visibility": "private",
+      "description": "Agentic API catalog (Agents / AI Models / MCP Servers)."
+    },
+    "JARVIS": {
+      "role": "research-framework",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/JARVIS",
+      "visibility": "private",
+      "description": "HuggingGPT controller/executor research stack with EasyTool and TaskBench."
+    },
+    "Website-Builder": {
+      "role": "business-saas",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/Website-Builder",
+      "visibility": "unknown",
+      "description": "208 Fence and Gate website builder / SaaS with Google Workspace and Firebase integration."
+    },
+    "Numera2": {
+      "role": "business-fintech-app",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/Numera2",
+      "visibility": "public",
+      "description": "Numera financial clarity tool; Stripe payment link checkout."
+    },
+    "fence-estimate-tool": {
+      "role": "business-tool",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/fence-estimate-tool",
+      "visibility": "unknown",
+      "description": "Fence estimating tool."
+    },
+    "Klarity_Finance": {
+      "role": "business-fintech-app",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/Klarity_Finance",
+      "visibility": "unknown",
+      "description": "Klarity Finance app."
+    },
+    "agents-cli": {
+      "role": "tooling-fork",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/agents-cli",
+      "visibility": "public",
+      "description": "Fork of Google agents-cli skills and commands."
+    },
+    "council-of-high-intelligence": {
+      "role": "multi-model-agent-kit",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/council-of-high-intelligence",
+      "visibility": "public",
+      "description": "18-member multi-provider deliberation council (CC0 fork)."
+    }
+  },
+  "devices": {
+    "windows-workstation": {
+      "role": "primary-dev",
+      "user_profile": "conor_m5g3qqw",
+      "repos_checked_out": ["JARVIS", "Website-Builder", "org-clones/Numera2", "org-clones/fence-estimate-tool", "org-clones/Klarity_Finance"],
+      "notes": "Local git push/fetch currently fails (gh keyring token invalid). GitHub writes go through the connector."
+    },
+    "jetson-orin": {
+      "role": "device-inference",
+      "notes": "JARVIS Dockerfile.jetson target; model runs with local inference deployment."
+    },
+    "android-termux": {
+      "role": "device-agent",
+      "notes": "Termux app forks maintained in the org for on-device agent runs."
+    }
+  },
+  "agents": {
+    "gemini_orchestrator": {
+      "script": "scripts/orchestrators/gemini_orchestrator.py",
+      "home_repo": "local-recovery",
+      "notes": "Tier-0 orchestrator dispatching TaskPackets."
+    },
+    "copilot_manager": {
+      "script": "scripts/managers/copilot_manager.py",
+      "home_repo": "local-recovery",
+      "notes": "Manager lane in engineered-default mode."
+    },
+    "worker_agent": {
+      "script": "scripts/worker_agent.py",
+      "home_repo": "local-recovery",
+      "notes": "First execution lane."
+    },
+    "other_managers": {
+      "scripts": ["scripts/managers/claude_manager.py", "scripts/managers/codex_manager.py"],
+      "home_repo": "local-recovery"
+    }
+  },
+  "message_bus": {
+    "kind": "filesystem-queue",
+    "runtime_dir": "agent_messages/",
+    "home_repo": "local-recovery",
+    "payload_contract_file": "workflow/UNIFIED_WORKFLOW.md",
+    "states": ["queued", "in_progress", "done", "failed"]
+  },
+  "shared_progress": {
+    "kind": "json-store",
+    "central_file": "context/shared-context.json",
+    "per_clone_snapshot_pattern": "workflow/snapshots/{device}.json"
+  },
+  "production_gate": {
+    "blockers_required": [
+      "unresolved merge conflict markers removed from tracked files",
+      "sensitive material removed from git history (bleed-out remediation)",
+      "CI workflows parse cleanly (YAML validity)",
+      "billing locks acknowledged in docs/PRODUCTION_PUSH_PLAN.md"
+    ],
+    "central_push_point": {
+      "repo": "Agent-Brain",
+      "workflow": ".github/workflows/workflow-sync-check.yml"
+    }
+  }
+}
