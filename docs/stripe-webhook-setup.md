@@ -10,6 +10,7 @@
 
 - **`STRIPE_WEBHOOK_SECRET` is required** for `POST /webhook`. Unsigned JSON is never accepted on `/webhook`.
 - If the secret is unset, the process **refuses to start** unless **`ALLOW_UNSIGNED_DEV=1`** and the bind host is loopback (`127.0.0.1`, `localhost`, or `::1`). Even then, `/webhook` returns **503** until a secret is configured; use `POST /webhook/dev` for local JSON smoke tests only.
+- **`POST /webhook/dev` is loopback-only per request:** the server checks `request.client.host` (127.0.0.0/8 or `::1`) and returns **403** for any other client IP. `X-Forwarded-For` and similar headers are **not** used, so binding `uvicorn` to `0.0.0.0` does not expose unsigned dev handling to the internet.
 - **`ALLOW_UNSIGNED_DEV=1` is rejected** when binding to a non-loopback host (for example `0.0.0.0`).
 - Set **`STRIPE_WEBHOOK_BIND_HOST`** explicitly in production; do not expose unsigned dev mode publicly.
 - **Must land ORC-93 / this behavior before** deploying the public `webhook:` Procfile entry (PR #6).
@@ -96,7 +97,7 @@ python -m pytest tests/test_stripe_webhook.py -v
 |--------|-----------------|-------------|
 | GET    | `/health`       | Health check — mode is `signed` or `unsigned_dev` |
 | POST   | `/webhook`      | Stripe webhooks — **requires** valid `Stripe-Signature` and `STRIPE_WEBHOOK_SECRET` |
-| POST   | `/webhook/dev`  | Local JSON smoke tests — only when `ALLOW_UNSIGNED_DEV=1` on loopback |
+| POST   | `/webhook/dev`  | Local JSON smoke tests — `ALLOW_UNSIGNED_DEV=1`, startup bind loopback, **and** TCP client must be loopback (403 otherwise) |
 
 ---
 

@@ -14,6 +14,7 @@ NEVER hardcodes keys.  NEVER creates live webhook endpoints.
 """
 from __future__ import annotations
 
+import ipaddress
 import json
 import logging
 import os
@@ -67,6 +68,32 @@ WebhookMode = Literal["signed", "unsigned_dev"]
 
 def is_loopback_host(host: str) -> bool:
     return host.strip().lower() in LOOPBACK_HOSTS
+
+
+def is_loopback_client_host(host: str) -> bool:
+    """
+    True when the TCP client IP is loopback (127.0.0.0/8 or ::1).
+    Uses only the address string from ASGI scope; never proxy headers.
+    """
+    normalized = host.strip()
+    if normalized.lower() in LOOPBACK_HOSTS:
+        return True
+    try:
+        return ipaddress.ip_address(normalized).is_loopback
+    except ValueError:
+        return False
+
+
+def _require_loopback_client(request: Request) -> None:
+    """Reject non-loopback callers for unsigned dev endpoints."""
+    client = request.client
+    if client is None or not is_loopback_client_host(client.host):
+        peer = client.host if client is not None else "unknown"
+        logger.warning("Rejected non-loopback client %s for unsigned dev access", peer)
+        raise HTTPException(
+            status_code=403,
+            detail="Unsigned dev endpoints are only allowed from loopback clients",
+        )
 
 
 def resolve_webhook_mode() -> WebhookMode:
@@ -330,6 +357,8 @@ async def stripe_webhook_dev(request: Request):
             status_code=503,
             detail="Dev bypass is only available in ALLOW_UNSIGNED_DEV loopback mode",
         )
+
+    _require_loopback_client(request)
 
     raw_body = await request.body()
     try:

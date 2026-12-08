@@ -120,7 +120,7 @@ def client_unsigned_dev(temp_events_log: str):
         }
     )
     mod.EVENTS_LOG_PATH = Path(temp_events_log)
-    with TestClient(mod.app) as client:
+    with TestClient(mod.app, client=("127.0.0.1", 50000)) as client:
         yield client, mod
 
 
@@ -245,6 +245,37 @@ def test_dev_bypass_unavailable_in_signed_mode(client_signed):
     event = _make_test_event()
     resp = client.post("/webhook/dev", json=event)
     assert resp.status_code == 503
+
+
+def test_webhook_dev_rejects_non_loopback_client(client_unsigned_dev):
+    _client, mod = client_unsigned_dev
+    event = _make_test_event()
+    remote = TestClient(mod.app, client=("203.0.113.50", 54321))
+    with remote:
+        resp = remote.post("/webhook/dev", json=event)
+    assert resp.status_code == 403
+
+
+def test_webhook_dev_allows_loopback_client(client_unsigned_dev, temp_events_log: str):
+    client, _mod = client_unsigned_dev
+    event = _make_test_event("payment_intent.succeeded")
+    resp = client.post("/webhook/dev", json=event)
+    assert resp.status_code == 200
+    assert resp.json()["mode"] == "dev-bypass"
+
+
+def test_is_loopback_client_host_matches_127_slash_8_and_ipv6():
+    mod = _load_receiver_module(
+        {
+            "STRIPE_WEBHOOK_SECRET": "whsec_test",
+            "STRIPE_WEBHOOK_BIND_HOST": "127.0.0.1",
+        }
+    )
+    assert mod.is_loopback_client_host("127.0.0.1")
+    assert mod.is_loopback_client_host("127.255.0.1")
+    assert mod.is_loopback_client_host("::1")
+    assert not mod.is_loopback_client_host("203.0.113.1")
+    assert not mod.is_loopback_client_host("10.0.0.1")
 
 
 def test_assert_startup_exits_when_misconfigured():
