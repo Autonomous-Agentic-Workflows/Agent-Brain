@@ -1,0 +1,127 @@
+{
+  "device": "windows-workstation",
+  "updated_utc": "2026-12-08T00:00:00Z",
+  "operator": "codex",
+  "tasks": [
+    {
+      "id": "audit-mock-placeholder-v1",
+      "state": "done",
+      "guard_level": "standard",
+      "task": {
+        "kind": "audit",
+        "summary": "Mock/placeholder audit across JARVIS, Website-Builder, Numera2, Klarity Finance, fence-estimate-tool",
+        "refs": ["local-recovery/docs/AUDITS/mock_data_audit.md"]
+      },
+      "progress": {"phase": "done", "percent": 100},
+      "updated_utc": "2026-12-08T00:00:00Z"
+    },
+    {
+      "id": "audit-bleed-out-log-v1",
+      "state": "done",
+      "guard_level": "sensitive",
+      "task": {
+        "kind": "audit",
+        "summary": "Bleed-out log: sensitive material committed in org repo history (path-level evidence, no contents)",
+        "refs": ["local-recovery/docs/AUDITS/bleed_out_log.md"]
+      },
+      "progress": {"phase": "done", "percent": 100},
+      "updated_utc": "2026-12-08T00:00:00Z"
+    },
+    {
+      "id": "audit-security-findings-v1",
+      "state": "done",
+      "guard_level": "sensitive",
+      "task": {
+        "kind": "audit",
+        "summary": "Security vulnerability report with severity, evidence paths, and remediation",
+        "refs": ["local-recovery/docs/AUDITS/security_findings.md"]
+      },
+      "progress": {"phase": "done", "percent": 100},
+      "updated_utc": "2026-12-08T00:00:00Z"
+    },
+    {
+      "id": "recovery-digest-v1",
+      "state": "done",
+      "guard_level": "sensitive",
+      "task": {
+        "kind": "recover",
+        "summary": "Recovery digest: state, blockers, and next actions recorded",
+        "refs": ["local-recovery/docs/RECOVERY_DIGEST.md"]
+      },
+      "progress": {"phase": "done", "percent": 100},
+      "updated_utc": "2026-12-08T00:00:00Z"
+    },
+    {
+      "id": "unified-workflow-hub",
+      "state": "done",
+      "guard_level": "standard",
+      "task": {
+        "kind": "fix",
+        "summary": "Unified workflow hub: manifest, contract, fleet sync CLI, gate CI, lab website",
+        "refs": ["workflow/manifest.json", "workflow/UNIFIED_WORKFLOW.md", ".github/workflows/workflow-sync-check.yml"]
+      },
+      "progress": {"phase": "done", "percent": 100},
+      "updated_utc": "2026-12-08T00:00:00Z"
+    },
+    {
+      "id": "remediate-jarvis-test-yml-markers",
+      "state": "in_progress",
+      "guard_level": "standard",
+      "task": {
+        "kind": "fix",
+        "summary": "Remove trailing conflict-markers from JARVIS .github/workflows/test.yml (origin/main)",
+        "refs": ["JARVIS/.github/workflows/test.yml"]
+      },
+      "progress": {"phase": "in_progress", "percent": 50},
+      "updated_utc": "2026-12-08T00:00:00Z"
+    },
+    {
+      "id": "remediate-numera2-conflicts",
+      "state": "queued",
+      "guard_level": "standard",
+      "task": {
+        "kind": "fix",
+        "summary": "Resolve committed merge-conflict markers across Numera2 (src, package-lock, tsconfig, firebase cache, instructions); needs two-side merge review",
+        "refs": ["local-recovery/docs/AUDITS/bleed_out_log.md"]
+      },
+      "progress": {"phase": "queued", "percent": 0},
+      "updated_utc": "2026-12-08T00:00:00Z"
+    },
+    {
+      "id": "remediate-secret-history-purge",
+      "state": "queued",
+      "guard_level": "critical",
+      "task": {
+        "kind": "recover",
+        "summary": "Purge sensitive recovery material from git history and rotate exposed credentials; requires user authorization",
+        "refs": ["local-recovery/docs/AUDITS/bleed_out_log.md"]
+      },
+      "progress": {"phase": "queued", "percent": 0},
+      "updated_utc": "2026-12-08T00:00:00Z"
+    },
+    {
+      "id": "drive-mirror-authorization",
+      "state": "queued",
+      "guard_level": "standard",
+      "task": {
+        "kind": "deploy",
+        "summary": "Complete Google Drive connector authorization, then run the MasterRecovery3 doc mirror protocol",
+        "refs": ["local-recovery/docs/SESSION_SOURCE_OF_TRUTH.md"]
+      },
+      "progress": {"phase": "queued", "percent": 0},
+      "updated_utc": "2026-12-08T00:00:00Z"
+    },
+    {
+      "id": "billing-locks-acknowledged",
+      "state": "queued",
+      "guard_level": "standard",
+      "task": {
+        "kind": "deploy",
+        "summary": "Confirm billing locks cleared with account owners; production push plan records the centralized gate",
+        "refs": ["local-recovery/docs/PRODUCTION_PUSH_PLAN.md"]
+      },
+      "progress": {"phase": "queued", "percent": 0},
+      "updated_utc": "2026-12-08T00:00:00Z"
+    }
+  ]
+}
