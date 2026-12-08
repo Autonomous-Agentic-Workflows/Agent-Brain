@@ -10,6 +10,7 @@ import hashlib
 import hmac
 import importlib
 import json
+import logging
 import os
 import secrets
 import sys
@@ -24,7 +25,6 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 RECEIVER_ENV_KEYS = (
     "STRIPE_WEBHOOK_SECRET",
-    "ALLOW_UNSIGNED_DEV",
     "STRIPE_WEBHOOK_BIND_HOST",
     "STRIPE_EVENTS_LOG",
     "STRIPE_WEBHOOK_TOLERANCE_SECONDS",
@@ -93,35 +93,24 @@ def _load_receiver_module(env: dict[str, str | None]):
                 os.environ[key] = value
 
 
+def _signed_client(temp_events_log: str, **env: str | None):
+    secret = env.pop("STRIPE_WEBHOOK_SECRET", None) or _fake_whsec()
+    merged = {
+        "STRIPE_WEBHOOK_SECRET": secret,
+        "STRIPE_EVENTS_LOG": temp_events_log,
+        "STRIPE_WEBHOOK_BIND_HOST": "127.0.0.1",
+        **env,
+    }
+    mod = _load_receiver_module(merged)
+    mod.EVENTS_LOG_PATH = Path(temp_events_log)
+    return TestClient(mod.app), secret, mod
+
+
 @pytest.fixture
 def client_signed(temp_events_log: str):
-    secret = _fake_whsec()
-    mod = _load_receiver_module(
-        {
-            "STRIPE_WEBHOOK_SECRET": secret,
-            "STRIPE_EVENTS_LOG": temp_events_log,
-            "ALLOW_UNSIGNED_DEV": None,
-            "STRIPE_WEBHOOK_BIND_HOST": "127.0.0.1",
-        }
-    )
-    mod.EVENTS_LOG_PATH = Path(temp_events_log)
-    with TestClient(mod.app) as client:
+    client, secret, mod = _signed_client(temp_events_log)
+    with client:
         yield client, secret, mod
-
-
-@pytest.fixture
-def client_unsigned_dev(temp_events_log: str):
-    mod = _load_receiver_module(
-        {
-            "STRIPE_WEBHOOK_SECRET": "",
-            "ALLOW_UNSIGNED_DEV": "1",
-            "STRIPE_WEBHOOK_BIND_HOST": "127.0.0.1",
-            "STRIPE_EVENTS_LOG": temp_events_log,
-        }
-    )
-    mod.EVENTS_LOG_PATH = Path(temp_events_log)
-    with TestClient(mod.app, client=("127.0.0.1", 50000)) as client:
-        yield client, mod
 
 
 def test_valid_signature_accepted(client_signed, temp_events_log: str):
@@ -150,19 +139,26 @@ def test_valid_signature_accepted(client_signed, temp_events_log: str):
     assert record["mode"] == "signed"
 
 
-def test_bad_signature_returns_400(client_signed):
-    client, _secret, _mod = client_signed
+def test_bad_signature_returns_400_without_leaks(client_signed, caplog):
+    client, secret, _mod = client_signed
+    caplog.set_level(logging.ERROR)
     event = _make_test_event()
     payload = json.dumps(event).encode("utf-8")
+    sig_header = "t=1234567890,v1=deadbeefcafebabe"
     resp = client.post(
         "/webhook",
         content=payload,
         headers={
             "Content-Type": "application/json",
-            "Stripe-Signature": "t=1234567890,v1=deadbeef",
+            "Stripe-Signature": sig_header,
         },
     )
     assert resp.status_code == 400
+    assert resp.json()["detail"] == "invalid signature"
+    assert secret not in resp.text
+    assert sig_header not in caplog.text
+    assert "deadbeef" not in caplog.text
+    assert "SignatureVerificationError" not in caplog.text
 
 
 def test_missing_signature_header_returns_400(client_signed):
@@ -170,11 +166,11 @@ def test_missing_signature_header_returns_400(client_signed):
     event = _make_test_event()
     resp = client.post("/webhook", json=event)
     assert resp.status_code == 400
+    assert resp.json()["detail"] == "invalid signature"
 
 
-def test_stale_timestamp_returns_400(client_signed):
+def test_stale_timestamp_one_hour_returns_400(client_signed):
     client, secret, mod = client_signed
-    mod.WEBHOOK_TOLERANCE_SECONDS = 300
     event = _make_test_event()
     payload = json.dumps(event).encode("utf-8")
     stale_ts = int(time.time()) - 3600
@@ -189,21 +185,49 @@ def test_stale_timestamp_returns_400(client_signed):
         },
     )
     assert resp.status_code == 400
+    assert resp.json()["detail"] == "invalid signature"
 
 
-def test_unset_secret_returns_503_on_webhook(client_unsigned_dev):
-    client, _mod = client_unsigned_dev
+def test_stale_timestamp_thirty_days_returns_400(temp_events_log: str):
+    client, secret, mod = _signed_client(temp_events_log)
     event = _make_test_event()
-    resp = client.post("/webhook", json=event)
-    assert resp.status_code == 503
-    assert "not configured" in resp.json()["detail"].lower()
+    payload = json.dumps(event).encode("utf-8")
+    stale_ts = int(time.time()) - (30 * 24 * 60 * 60)
+    sig_header = _sign_payload(payload, secret, stale_ts)
+    with client:
+        resp = client.post(
+            "/webhook",
+            content=payload,
+            headers={
+                "Content-Type": "application/json",
+                "Stripe-Signature": sig_header,
+            },
+        )
+    assert resp.status_code == 400
+    assert resp.json()["detail"] == "invalid signature"
 
 
-def test_unset_secret_refuses_startup_without_allow_unsigned_dev():
+def test_webhook_dev_route_removed(client_signed):
+    client, _secret, _mod = client_signed
+    resp = client.post("/webhook/dev", json=_make_test_event())
+    assert resp.status_code == 404
+
+
+def test_loopback_client_cannot_use_removed_webhook_dev(temp_events_log: str):
+    """Simulated local proxy: loopback TCP client still has no unsigned bypass."""
+    client, _secret, _mod = _signed_client(
+        temp_events_log, STRIPE_WEBHOOK_BIND_HOST="0.0.0.0"
+    )
+    loopback = TestClient(_mod.app, client=("127.0.0.1", 50000))
+    with loopback:
+        resp = loopback.post("/webhook/dev", json=_make_test_event())
+    assert resp.status_code == 404
+
+
+def test_unset_secret_refuses_startup():
     mod = _load_receiver_module(
         {
             "STRIPE_WEBHOOK_SECRET": "",
-            "ALLOW_UNSIGNED_DEV": None,
             "STRIPE_WEBHOOK_BIND_HOST": "127.0.0.1",
         }
     )
@@ -211,78 +235,47 @@ def test_unset_secret_refuses_startup_without_allow_unsigned_dev():
         mod.resolve_webhook_mode()
 
 
-def test_allow_unsigned_dev_only_on_loopback(temp_events_log: str):
+def test_unset_secret_testclient_lifespan_fails(temp_events_log: str):
     mod = _load_receiver_module(
         {
             "STRIPE_WEBHOOK_SECRET": "",
-            "ALLOW_UNSIGNED_DEV": "1",
-            "STRIPE_WEBHOOK_BIND_HOST": "0.0.0.0",
             "STRIPE_EVENTS_LOG": temp_events_log,
         }
     )
     with pytest.raises(RuntimeError):
-        mod.resolve_webhook_mode()
+        with TestClient(mod.app):
+            pass
 
 
-def test_unsigned_dev_health_and_dev_bypass(client_unsigned_dev, temp_events_log: str):
-    client, _mod = client_unsigned_dev
-    health = client.get("/health")
-    assert health.status_code == 200
-    assert health.json()["mode"] == "unsigned_dev"
-
-    event = _make_test_event("checkout.session.completed")
-    resp = client.post("/webhook/dev", json=event)
-    assert resp.status_code == 200
-    record = json.loads(
-        Path(temp_events_log).read_text(encoding="utf-8").strip().splitlines()[-1]
-    )
-    assert record["mode"] == "dev-bypass"
-    assert record["verified"] is False
+@pytest.mark.parametrize(
+    "tolerance",
+    ["0", "-1", "601", "not-an-int"],
+)
+def test_invalid_tolerance_refuses_module_load(tolerance: str):
+    with pytest.raises(RuntimeError):
+        _load_receiver_module(
+            {
+                "STRIPE_WEBHOOK_SECRET": _fake_whsec(),
+                "STRIPE_WEBHOOK_TOLERANCE_SECONDS": tolerance,
+            }
+        )
 
 
-def test_dev_bypass_unavailable_in_signed_mode(client_signed):
-    client, _secret, _mod = client_signed
-    event = _make_test_event()
-    resp = client.post("/webhook/dev", json=event)
-    assert resp.status_code == 503
-
-
-def test_webhook_dev_rejects_non_loopback_client(client_unsigned_dev):
-    _client, mod = client_unsigned_dev
-    event = _make_test_event()
-    remote = TestClient(mod.app, client=("203.0.113.50", 54321))
-    with remote:
-        resp = remote.post("/webhook/dev", json=event)
-    assert resp.status_code == 403
-
-
-def test_webhook_dev_allows_loopback_client(client_unsigned_dev, temp_events_log: str):
-    client, _mod = client_unsigned_dev
-    event = _make_test_event("payment_intent.succeeded")
-    resp = client.post("/webhook/dev", json=event)
-    assert resp.status_code == 200
-    assert resp.json()["mode"] == "dev-bypass"
-
-
-def test_is_loopback_client_host_matches_127_slash_8_and_ipv6():
+def test_tolerance_default_when_unset(temp_events_log: str):
     mod = _load_receiver_module(
         {
-            "STRIPE_WEBHOOK_SECRET": "whsec_test",
-            "STRIPE_WEBHOOK_BIND_HOST": "127.0.0.1",
+            "STRIPE_WEBHOOK_SECRET": _fake_whsec(),
+            "STRIPE_EVENTS_LOG": temp_events_log,
+            "STRIPE_WEBHOOK_TOLERANCE_SECONDS": None,
         }
     )
-    assert mod.is_loopback_client_host("127.0.0.1")
-    assert mod.is_loopback_client_host("127.255.0.1")
-    assert mod.is_loopback_client_host("::1")
-    assert not mod.is_loopback_client_host("203.0.113.1")
-    assert not mod.is_loopback_client_host("10.0.0.1")
+    assert mod.WEBHOOK_TOLERANCE_SECONDS == 300
 
 
 def test_assert_startup_exits_when_misconfigured():
     mod = _load_receiver_module(
         {
             "STRIPE_WEBHOOK_SECRET": "",
-            "ALLOW_UNSIGNED_DEV": None,
             "STRIPE_WEBHOOK_BIND_HOST": "127.0.0.1",
         }
     )

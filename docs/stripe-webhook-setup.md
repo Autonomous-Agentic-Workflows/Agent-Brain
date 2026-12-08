@@ -1,6 +1,6 @@
 # Stripe Webhook Setup — 208 Fence and Gate (BETA / Safe Mode)
 
-> **Receiver:** `http://127.0.0.1:18892` (loopback by default)  
+> **Receiver:** `http://127.0.0.1:18892` (configurable via `STRIPE_WEBHOOK_BIND_HOST`)  
 > **Code:** `services/stripe_webhook_receiver.py`  
 > **Env template:** `.env.example`
 
@@ -8,12 +8,11 @@
 
 ## Security (fail closed)
 
-- **`STRIPE_WEBHOOK_SECRET` is required** for `POST /webhook`. Unsigned JSON is never accepted on `/webhook`.
-- If the secret is unset, the process **refuses to start** unless **`ALLOW_UNSIGNED_DEV=1`** and the bind host is loopback (`127.0.0.1`, `localhost`, or `::1`). Even then, `/webhook` returns **503** until a secret is configured; use `POST /webhook/dev` for local JSON smoke tests only.
-- **`POST /webhook/dev` is loopback-only per request:** the server checks `request.client.host` (127.0.0.0/8 or `::1`) and returns **403** for any other client IP. `X-Forwarded-For` and similar headers are **not** used, so binding `uvicorn` to `0.0.0.0` does not expose unsigned dev handling to the internet.
-- **`ALLOW_UNSIGNED_DEV=1` is rejected** when binding to a non-loopback host (for example `0.0.0.0`).
-- Set **`STRIPE_WEBHOOK_BIND_HOST`** explicitly in production; do not expose unsigned dev mode publicly.
-- **Must land ORC-93 / this behavior before** deploying the public `webhook:` Procfile entry (PR #6).
+- **`STRIPE_WEBHOOK_SECRET` is required** to start the receiver and for every `POST /webhook` request.
+- There is **no unsigned or dev bypass route**. Forged JSON is never accepted.
+- Invalid, missing, or expired signatures return **400** with a generic `invalid signature` body (no Stripe error text or header values in responses or logs).
+- **`STRIPE_WEBHOOK_TOLERANCE_SECONDS`** must be an integer from **1 to 600** (default **300**). Values outside that range prevent startup.
+- **Must land ORC-93 / this behavior before** deploying the public `webhook:` Procfile entry (PR #6). Always set `STRIPE_WEBHOOK_SECRET` in that environment.
 
 ---
 
@@ -26,8 +25,6 @@ STRIPE_WEBHOOK_SECRET=whsec_your_signing_secret_from_stripe_listen
 STRIPE_ACCOUNT_ID=acct_your_account_id   # optional, for event log metadata
 ```
 
-See `.env.example` for `ALLOW_UNSIGNED_DEV`, `STRIPE_WEBHOOK_BIND_HOST`, and related variables.
-
 ---
 
 ## 2. Start the receiver
@@ -37,14 +34,14 @@ See `.env.example` for `ALLOW_UNSIGNED_DEV`, `STRIPE_WEBHOOK_BIND_HOST`, and rel
 python services/stripe_webhook_receiver.py
 ```
 
-Or via uvicorn (respects `STRIPE_WEBHOOK_BIND_HOST` / `STRIPE_WEBHOOK_PORT` if set in the environment before import, or pass flags):
+Or via uvicorn (set `STRIPE_WEBHOOK_SECRET` in the environment before starting):
 
 ```bash
 STRIPE_WEBHOOK_SECRET=whsec_your_secret \
   python -m uvicorn services.stripe_webhook_receiver:app --host 127.0.0.1 --port 18892
 ```
 
-On startup you should see **Signature verification ENABLED** when `STRIPE_WEBHOOK_SECRET` is set.
+Startup fails immediately if `STRIPE_WEBHOOK_SECRET` is missing or tolerance is out of range.
 
 ---
 
@@ -56,7 +53,7 @@ In a **separate** terminal:
 stripe listen --forward-to localhost:18892/webhook
 ```
 
-Copy the printed `whsec_…` value into `STRIPE_WEBHOOK_SECRET`.
+Copy the printed `whsec_…` value into `STRIPE_WEBHOOK_SECRET`, then start (or restart) the receiver.
 
 > **Never** run `stripe listen --live` or create live webhook endpoints without explicit approval.
 
@@ -93,11 +90,10 @@ python -m pytest tests/test_stripe_webhook.py -v
 
 ## Endpoints
 
-| Method | Path            | Description |
-|--------|-----------------|-------------|
-| GET    | `/health`       | Health check — mode is `signed` or `unsigned_dev` |
-| POST   | `/webhook`      | Stripe webhooks — **requires** valid `Stripe-Signature` and `STRIPE_WEBHOOK_SECRET` |
-| POST   | `/webhook/dev`  | Local JSON smoke tests — `ALLOW_UNSIGNED_DEV=1`, startup bind loopback, **and** TCP client must be loopback (403 otherwise) |
+| Method | Path       | Description |
+|--------|------------|-------------|
+| GET    | `/health`  | Health check — mode is `signed` when running |
+| POST   | `/webhook` | Stripe webhooks — requires valid `Stripe-Signature` |
 
 ---
 
@@ -105,10 +101,9 @@ python -m pytest tests/test_stripe_webhook.py -v
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `STRIPE_WEBHOOK_SECRET` | Yes (for `/webhook`) | (empty) | Stripe signing secret (`whsec_…`) |
-| `ALLOW_UNSIGNED_DEV` | No | `0` | `1` = allow loopback startup without secret; `/webhook` still 503 |
-| `STRIPE_WEBHOOK_BIND_HOST` | No | `127.0.0.1` | Bind address; must be loopback if `ALLOW_UNSIGNED_DEV=1` |
-| `STRIPE_WEBHOOK_TOLERANCE_SECONDS` | No | `300` | Max age of webhook timestamp |
+| `STRIPE_WEBHOOK_SECRET` | **Yes** | (empty) | Stripe signing secret (`whsec_…`); required to start |
+| `STRIPE_WEBHOOK_TOLERANCE_SECONDS` | No | `300` | Webhook timestamp tolerance; integer **1–600** |
+| `STRIPE_WEBHOOK_BIND_HOST` | No | `127.0.0.1` | Bind address |
 | `STRIPE_API_KEY` | No | (empty) | Test key only (`sk_test_…`). Live keys are refused. |
 | `STRIPE_ACCOUNT_ID` | No | (empty) | Logged with each event when set |
 | `STRIPE_WEBHOOK_PORT` | No | `18892` | Listen port |
