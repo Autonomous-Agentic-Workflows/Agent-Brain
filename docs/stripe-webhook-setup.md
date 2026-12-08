@@ -1,137 +1,122 @@
 # Stripe Webhook Setup — 208 Fence and Gate (BETA / Safe Mode)
 
-> **Account:** `acct_1SaLhrK0SmOAVeBS` (LIVE — do NOT create live webhooks)
-> **Receiver:** `http://127.0.0.1:18892`  
-> **Events log:** `C:\Users\jayla\data\stripe_events.jsonl`  
-> **Receiver code:** `C:\Users\jayla\Agent-Brain\services\stripe_webhook_receiver.py`
+> **Receiver:** `http://127.0.0.1:18892` (loopback by default)  
+> **Code:** `services/stripe_webhook_receiver.py`  
+> **Env template:** `.env.example`
 
 ---
 
-## 1. Start the Receiver
+## Security (fail closed)
 
-```powershell
-# Windows PowerShell (from C:\Users\jayla\Agent-Brain)
-cd C:\Users\jayla\Agent-Brain
-python services\stripe_webhook_receiver.py
-```
-
-Or via uvicorn:
-
-```powershell
-python -m uvicorn services.stripe_webhook_receiver:app --host 127.0.0.1 --port 18892
-```
-
-The receiver starts in **dev mode** if `STRIPE_WEBHOOK_SECRET` is not set (logs a warning).  
-To enable signature verification, set the secret (see step 3).
+- **`STRIPE_WEBHOOK_SECRET` is required** for `POST /webhook`. Unsigned JSON is never accepted on `/webhook`.
+- If the secret is unset, the process **refuses to start** unless **`ALLOW_UNSIGNED_DEV=1`** and the bind host is loopback (`127.0.0.1`, `localhost`, or `::1`). Even then, `/webhook` returns **503** until a secret is configured; use `POST /webhook/dev` for local JSON smoke tests only.
+- **`ALLOW_UNSIGNED_DEV=1` is rejected** when binding to a non-loopback host (for example `0.0.0.0`).
+- Set **`STRIPE_WEBHOOK_BIND_HOST`** explicitly in production; do not expose unsigned dev mode publicly.
+- **Must land ORC-93 / this behavior before** deploying the public `webhook:` Procfile entry (PR #6).
 
 ---
 
-## 2. Start the Stripe CLI Relay (test mode only)
+## 1. Configure environment
 
-The Stripe CLI (`@stripe/cli` v1.50.3) is installed via npm at:
-`C:\Users\jayla\AppData\Roaming\npm\node_modules\@stripe\cli`
+Copy `.env.example` to `.env` and set at minimum:
+
+```bash
+STRIPE_WEBHOOK_SECRET=whsec_your_signing_secret_from_stripe_listen
+STRIPE_ACCOUNT_ID=acct_your_account_id   # optional, for event log metadata
+```
+
+See `.env.example` for `ALLOW_UNSIGNED_DEV`, `STRIPE_WEBHOOK_BIND_HOST`, and related variables.
+
+---
+
+## 2. Start the receiver
+
+```bash
+# From the Agent-Brain repo root
+python services/stripe_webhook_receiver.py
+```
+
+Or via uvicorn (respects `STRIPE_WEBHOOK_BIND_HOST` / `STRIPE_WEBHOOK_PORT` if set in the environment before import, or pass flags):
+
+```bash
+STRIPE_WEBHOOK_SECRET=whsec_your_secret \
+  python -m uvicorn services.stripe_webhook_receiver:app --host 127.0.0.1 --port 18892
+```
+
+On startup you should see **Signature verification ENABLED** when `STRIPE_WEBHOOK_SECRET` is set.
+
+---
+
+## 3. Stripe CLI relay (test mode only)
 
 In a **separate** terminal:
 
-```powershell
-# Forward Stripe test events to the local receiver
+```bash
 stripe listen --forward-to localhost:18892/webhook
 ```
 
-This prints a `whsec_...` signing secret — copy it.
+Copy the printed `whsec_…` value into `STRIPE_WEBHOOK_SECRET`.
 
-> ⚠️ **NEVER** run `stripe listen --live` or create webhook endpoints via the API
-> in live mode without explicit approval. This setup is BETA / test-only.
-
----
-
-## 3. Enable Signature Verification
-
-Set the webhook secret from step 2 as an environment variable:
-
-```powershell
-# PowerShell (current session)
-$env:STRIPE_WEBHOOK_SECRET = "whsec_your_secret_from_stripe_listen"
-
-# Then start the receiver
-python services\stripe_webhook_receiver.py
-```
-
-Or persist it:
-
-```powershell
-[Environment]::SetEnvironmentVariable("STRIPE_WEBHOOK_SECRET", "whsec_your_secret", "User")
-```
-
-The receiver will log `✅ Signature verification ENABLED` on startup.
+> **Never** run `stripe listen --live` or create live webhook endpoints without explicit approval.
 
 ---
 
-## 4. Trigger Test Events
+## 4. Trigger test events
 
-```powershell
-# In another terminal
+```bash
 stripe trigger payment_intent.succeeded
 stripe trigger invoice.paid
 stripe trigger checkout.session.completed
 ```
 
-Each event will be:
-1. Forwarded to `localhost:18892/webhook`
-2. Signature-verified (if secret set)
-3. Appended to `C:\Users\jayla\data\stripe_events.jsonl`
+Each event is signature-verified on `/webhook` and appended to the JSONL log (`STRIPE_EVENTS_LOG` or the default path for your OS).
 
 ---
 
 ## 5. Verify
 
-```powershell
-# Health check
+```bash
 curl http://127.0.0.1:18892/health
-
-# Check events log
-type C:\Users\jayla\data\stripe_events.jsonl
 ```
 
 ---
 
-## 6. Run Tests
+## 6. Run tests
 
-```powershell
-cd C:\Users\jayla\Agent-Brain
-python -m pytest tests\test_stripe_webhook.py -v
+```bash
+pip install -r requirements.txt
+python -m pytest tests/test_stripe_webhook.py -v
 ```
-
-Expected: 6 passed.
 
 ---
 
 ## Endpoints
 
-| Method | Path            | Description                                    |
-|--------|-----------------|------------------------------------------------|
-| GET    | `/health`       | Health check — returns 200, mode, event count  |
-| POST   | `/webhook`      | Main Stripe webhook endpoint (signed or dev)    |
-| POST   | `/webhook/dev`  | Dev bypass — accepts raw JSON, no signature     |
+| Method | Path            | Description |
+|--------|-----------------|-------------|
+| GET    | `/health`       | Health check — mode is `signed` or `unsigned_dev` |
+| POST   | `/webhook`      | Stripe webhooks — **requires** valid `Stripe-Signature` and `STRIPE_WEBHOOK_SECRET` |
+| POST   | `/webhook/dev`  | Local JSON smoke tests — only when `ALLOW_UNSIGNED_DEV=1` on loopback |
 
 ---
 
-## Environment Variables
+## Environment variables
 
-| Variable                 | Required | Default                                          | Description                        |
-|--------------------------|----------|--------------------------------------------------|------------------------------------|
-| `STRIPE_WEBHOOK_SECRET`  | No       | (empty → dev mode)                               | Stripe webhook signing secret      |
-| `STRIPE_API_KEY`         | No       | (empty → SDK calls disabled)                     | Test key only (sk_test_…). Live keys are refused. |
-| `STRIPE_ACCOUNT_ID`      | No       | `acct_1SaLhrK0SmOAVeBS`                          | Logged with each event             |
-| `STRIPE_WEBHOOK_PORT`    | No       | `18892`                                          | Port to listen on                  |
-| `STRIPE_EVENTS_LOG`      | No       | `C:\Users\jayla\data\stripe_events.jsonl`        | JSONL events log path              |
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `STRIPE_WEBHOOK_SECRET` | Yes (for `/webhook`) | (empty) | Stripe signing secret (`whsec_…`) |
+| `ALLOW_UNSIGNED_DEV` | No | `0` | `1` = allow loopback startup without secret; `/webhook` still 503 |
+| `STRIPE_WEBHOOK_BIND_HOST` | No | `127.0.0.1` | Bind address; must be loopback if `ALLOW_UNSIGNED_DEV=1` |
+| `STRIPE_WEBHOOK_TOLERANCE_SECONDS` | No | `300` | Max age of webhook timestamp |
+| `STRIPE_API_KEY` | No | (empty) | Test key only (`sk_test_…`). Live keys are refused. |
+| `STRIPE_ACCOUNT_ID` | No | (empty) | Logged with each event when set |
+| `STRIPE_WEBHOOK_PORT` | No | `18892` | Listen port |
+| `STRIPE_EVENTS_LOG` | No | OS-specific default | JSONL events log path |
 
 ---
 
-## Safety Notes
+## Safety notes
 
-- **BETA MODE**: The receiver refuses `sk_live_` API keys at startup.
-- No webhook endpoints are created via the Stripe API.
-- All test events have `livemode: false`.
-- The `stripe listen` command only forwards test-mode events by default.
-- To go live: coordinate with the account owner and use the Stripe Dashboard to create a webhook endpoint pointing to your production URL (not localhost).
+- BETA mode refuses `sk_live_` API keys at startup.
+- No webhook endpoints are created via the Stripe API from this repo.
+- Prefer test-mode events (`livemode: false`) during development.

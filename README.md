@@ -59,3 +59,14 @@ Detailed audit, recovery, and production-push deliverables live in the private
 ## Safety
 
 Do not commit recovery mnemonics, WIF keys, or live API secrets. Wallet recovery material belongs outside git (Linear ORC-20 / ORC-22).
+
+## Stripe webhook receiver
+
+The Fence Tool webhook service lives in `services/stripe_webhook_receiver.py` (separate process from `main:app`). It **fails closed** without `STRIPE_WEBHOOK_SECRET` (see [docs/stripe-webhook-setup.md](docs/stripe-webhook-setup.md)).
+
+Copy [.env.example](.env.example) for required environment variables. Run tests:
+
+```bash
+pip install -r requirements.txt
+python -m pytest tests/test_stripe_webhook.py -v
+```
