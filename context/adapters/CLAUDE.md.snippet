@@ -1,22 +1,12 @@
 <!-- shared-context-map -->
-## Shared context map (read on start, write durable findings)
+## Shared context map (RETIRED — do not write here)
 
-The shared agent context map lives at `C:\Users\jayla\Agent-Brain\context\shared-context.json`
-(canonical; `agent-hub\context\` is a junction to it). ROADMAP.md beside it is the human view.
+**Canonical agent memory moved to Origin `conor-gomes/agent-brain`.** See repo-root `SOURCE_OF_TRUTH.md`.
 
-On session start, read it:
+The `context/shared-context.json` tree in this GitHub repo is a **legacy snapshot** only. Do not append new findings here.
 
-```
-python C:\Users\jayla\Agent-Brain\context\contextmap.py get projects
-```
-
-Record durable cross-agent findings (completed work, decisions, blockers — NOT secrets):
-
-```
-python C:\Users\jayla\Agent-Brain\context\contextmap.py append projects.<slug>.completed '<item>'
-python C:\Users\jayla\Agent-Brain\context\contextmap.py append projects.<slug>.next '<item>'
-python C:\Users\jayla\Agent-Brain\context\contextmap.py append pending '<cross-cutting item>'
-```
-
-Never write seeds, passphrases, WIF keys, or API keys into the map. A test enforces this.
+- Read/write durable memory in Origin agent-brain (SQLite context map / graph / palaces).
+- One-time ingest of this snapshot (from the Origin checkout):  
+  `npm run brain -- consolidate /path/to/Agent-Brain/context --source agent:consolidate`
+- Never write seeds, passphrases, WIF keys, or API keys into any map.
 <!-- /shared-context-map -->
