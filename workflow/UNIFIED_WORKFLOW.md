@@ -66,19 +66,25 @@ Rules:
 
 ## Shared context and progress
 
-Central store: `context/shared-context.json`. Per-clone snapshots live at
-`workflow/snapshots/{device}.json` and are merged with `workflow/sync_shared_context.py`:
+Progress uses two files with separate jobs:
+
+- `context/shared-context.json` — the consolidated brain from the Origin checkout. It is
+  imported from the Origin repo and is never rewritten by workflow tooling.
+- `workflow/progress.json` — the fleet progress store this repo maintains. Device and agent
+  clones stage per-device files at `workflow/snapshots/{device}.json`, then
+  `workflow/sync_shared_context.py` folds them in:
 
 ```powershell
-python workflow/sync_shared_context.py validate          # schema-check central + snapshots
+python workflow/sync_shared_context.py validate          # schema-check manifest + snapshots
 python workflow/sync_shared_context.py status            # show provider, repo, device, task states
 python workflow/sync_shared_context.py add-snapshot path\to\snapshot.json
-python workflow/sync_shared_context.py merge             # apply pending snapshots into central store
+python workflow/sync_shared_context.py merge             # fold staged snapshots into workflow/progress.json
 ```
 
-Merge policy: snapshots may add entities and update their own device block; the central file is
-the arbiter for provider status. Conflicting task states resolve by newer `updated_utc`.
-The merge command writes a `history` append so every transition stays auditable.
+Merge policy: snapshots may add new task rows and move recorded tasks to a later state. A
+snapshot whose task state is behind the recorded state is reported as stale and skipped; the
+central file is the arbiter for provider status. Every merge call appends a `history` entry so
+each transition stays auditable.
 
 ## Workflow phases
 
