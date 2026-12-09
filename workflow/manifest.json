@@ -3,7 +3,7 @@
   "name": "autonomous-agentic-workflows-unified",
   "canonical_home": "Autonomous-Agentic-Workflows/Agent-Brain",
   "shared_context_file": "context/shared-context.json",
-  "updated_at": "2026-12-08",
+  "updated_at": "2026-12-09",
   "providers": {
     "github": {
       "org": "Autonomous-Agentic-Workflows",
@@ -18,7 +18,7 @@
     "google_workspace": {
       "services": ["drive", "sheets", "gmail", "calendar", "forms"],
       "status": "connector-available",
-      "notes": "Used by 208 Fence and Gate SaaS features and workflow mirrors."
+      "notes": "Used by 208 Fence and Gate SaaS features and workflow mirrors. Drive mirror evidence pass complete; doc-creation step paused on connector tool instability."
     },
     "google_cloud": {
       "services": ["firebase", "cloud-run", "gemini"],
@@ -27,22 +27,22 @@
     },
     "stripe": {
       "status": "payment-link-active",
-      "notes": "Numera2 uses a live Stripe payment link; Agent-Brain hosts the webhook receiver contract."
+      "notes": "Numera2 uses a live Stripe payment link; Agent-Brain hosts the webhook receiver contract (ORC-93 fail-closed PR #8 open)."
     },
     "huggingface": {
       "status": "inference-token-via-env",
       "notes": "JARVIS HuggingGPT expert model execution."
     },
     "provider_clis": {
-      "claude": {"status": "installed", "version": "2.1.337", "auth": "login-pending"},
-      "opencode": {"status": "installed", "version": "1.19.6", "auth": "login-pending"},
-      "codex": {"status": "installed", "version": "app-runtime", "auth": "signed-in"},
-      "gemini": {"status": "installed", "version": "0.73.0", "auth": "configured", "notes": "Self-relaunch spawn denied inside the tool sandbox; runs normally in user terminals."},
-      "grok": {"status": "installed", "version": "1.0.1", "auth": "configured", "notes": "Community vite-kit grok-cli; API-key config lives in repo .grok dir."},
-      "dsh": {"status": "installed", "version": "0.2.2-rc.5", "auth": "configured", "notes": "DeepSeek agent CLI bonus provider."},
-      "gcloud": {"status": "installed", "version": "595.0.0", "auth": "init-pending", "notes": "Sandbox denies credentials.db writes; run gcloud init/auth from a normal shell."},
-      "antigravity": {"status": "installed", "version": "1.5.27", "auth": "config-present", "notes": "agy CLI at AppData\\Local\\agy\\bin; desktop app available."},
-      "ollama": {"status": "installed", "models": ["gemma4-agentic", "gemma4-dev", "gemma4:12b", "qwen3.5:4b", "qwen3.8:27b", "qwen35-fast", "glm-5.3-flash:cloud"], "notes": "Local model pool covers the council/agent provider slots; no gemma3:4b pull needed."}
+      "claude": { "status": "installed", "version": "2.1.337", "auth": "login-pending" },
+      "opencode": { "status": "installed", "version": "1.19.6", "auth": "login-pending" },
+      "codex": { "status": "installed", "version": "app-runtime", "auth": "signed-in" },
+      "gemini": { "status": "installed", "version": "0.73.0", "auth": "configured", "notes": "Self-relaunch spawn denied inside the tool sandbox; runs normally in user terminals." },
+      "grok": { "status": "installed", "version": "1.0.1", "auth": "configured", "notes": "Community vite-kit grok-cli; API-key config lives in repo .grok dir." },
+      "dsh": { "status": "installed", "version": "0.2.2-rc.5", "auth": "configured", "notes": "DeepSeek agent CLI bonus provider." },
+      "gcloud": { "status": "installed", "version": "595.0.0", "auth": "init-pending", "notes": "Sandbox denies credentials.db writes; run gcloud init/auth from a normal shell." },
+      "antigravity": { "status": "installed", "version": "1.5.27", "auth": "config-present", "notes": "agy CLI at AppData\\Local\\agy\\bin; desktop app available." },
+      "ollama": { "status": "installed", "models": ["gemma4-agentic", "gemma4-dev", "gemma4:12b", "qwen3.5:4b", "qwen3.8:27b", "qwen35-fast", "glm-5.3-flash:cloud"], "notes": "Local model pool covers the council/agent provider slots; no gemma3:4b pull needed." }
     }
   },
   "repositories": {
@@ -50,7 +50,55 @@
       "role": "central-hub",
       "url": "https://github.com/Autonomous-Agentic-Workflows/Agent-Brain",
       "visibility": "public",
-      "description": "Unified workflow hub, shared-context store, lab website, fence business API."
+      "description": "Unified workflow hub, shared-context store, lab website, fence business API, dev-loop contract, repo context map."
+    },
+    "JARVIS": {
+      "role": "research-framework",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/JARVIS",
+      "visibility": "private",
+      "description": "HuggingGPT controller/executor research stack with EasyTool and TaskBench."
+    },
+    "GenAIMindMapFlowBuilder": {
+      "role": "mindmap-flow-app",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/GenAIMindMapFlowBuilder",
+      "visibility": "public",
+      "description": "FastAPI backend + React/Vite frontend; Neurite integration, Claude/Ollama dispatch."
+    },
+    "fence-estimate-tool": {
+      "role": "business-estimator-api",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/fence-estimate-tool",
+      "visibility": "public",
+      "description": "FastAPI estimator on Gemini 2.5 Flash / Vertex AI (litellm) for 208 Fence & Gate."
+    },
+    "fictional-invention": {
+      "role": "vertex-orchestrator",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/fictional-invention",
+      "visibility": "public",
+      "description": "CrewAI/AutoGen/Aider routed through Vertex AI; REST server; recovery module."
+    },
+    "Website-Builder": {
+      "role": "business-saas",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/Website-Builder",
+      "visibility": "public",
+      "description": "Vite + React 19 + Firebase + Gemini SaaS hub (bun.lock, Vitest)."
+    },
+    "OmniDev": {
+      "role": "android-devgate",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/OmniDev",
+      "visibility": "public",
+      "description": "Kotlin/Compose Android app, 5 AI providers (DevGate)."
+    },
+    "Numera2": {
+      "role": "business-fintech-app",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/Numera2",
+      "visibility": "public",
+      "description": "Numera financial clarity tool; Stripe payment link checkout. Conflict-tree remediation queued."
+    },
+    "Klarity_Finance": {
+      "role": "business-fintech-app",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/Klarity_Finance",
+      "visibility": "private",
+      "description": "Klarity Finance app."
     },
     "local-recovery": {
       "role": "recovery-workspace",
@@ -70,35 +118,11 @@
       "visibility": "private",
       "description": "Agentic API catalog (Agents / AI Models / MCP Servers)."
     },
-    "JARVIS": {
-      "role": "research-framework",
-      "url": "https://github.com/Autonomous-Agentic-Workflows/JARVIS",
+    "central-actions": {
+      "role": "legacy-shared-ci",
+      "url": "https://github.com/Autonomous-Agentic-Workflows/central-actions",
       "visibility": "private",
-      "description": "HuggingGPT controller/executor research stack with EasyTool and TaskBench."
-    },
-    "Website-Builder": {
-      "role": "business-saas",
-      "url": "https://github.com/Autonomous-Agentic-Workflows/Website-Builder",
-      "visibility": "unknown",
-      "description": "208 Fence and Gate website builder / SaaS with Google Workspace and Firebase integration."
-    },
-    "Numera2": {
-      "role": "business-fintech-app",
-      "url": "https://github.com/Autonomous-Agentic-Workflows/Numera2",
-      "visibility": "public",
-      "description": "Numera financial clarity tool; Stripe payment link checkout."
-    },
-    "fence-estimate-tool": {
-      "role": "business-tool",
-      "url": "https://github.com/Autonomous-Agentic-Workflows/fence-estimate-tool",
-      "visibility": "unknown",
-      "description": "Fence estimating tool."
-    },
-    "Klarity_Finance": {
-      "role": "business-fintech-app",
-      "url": "https://github.com/Autonomous-Agentic-Workflows/Klarity_Finance",
-      "visibility": "unknown",
-      "description": "Klarity Finance app."
+      "description": "Legacy reusable CI; private repo causes public-caller startup failures. Superseded repo-by-repo; going public is a Conor governance decision."
     },
     "agents-cli": {
       "role": "tooling-fork",
@@ -161,6 +185,11 @@
     "kind": "json-store",
     "central_file": "context/shared-context.json",
     "per_clone_snapshot_pattern": "workflow/snapshots/{device}.json"
+  },
+  "development_loop": {
+    "contract": "docs/DEVELOPMENT_LOOP.md",
+    "context_map": "docs/REPO_CONTEXT_MAP.md",
+    "active_repos": ["JARVIS", "Agent-Brain", "GenAIMindMapFlowBuilder", "fence-estimate-tool", "fictional-invention", "Website-Builder", "OmniDev"]
   },
   "production_gate": {
     "blockers_required": [
