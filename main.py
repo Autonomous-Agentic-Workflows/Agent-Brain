@@ -7,14 +7,39 @@ import os, sys, json, time, uuid, urllib.request
 from pathlib import Path
 from datetime import datetime, timezone
 from typing import Optional, Dict, Any
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, BackgroundTasks, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
+from services import BrainEvent, BrainService, BrainStorageUnavailable
+from services.brain_models import (
+    BrainContextResponse,
+    BrainEventRecord,
+    BrainEventResponse,
+    BrainStatusResponse,
+    HealthResponse,
+)
+
+brain_service = BrainService()
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    await brain_service.initialize()
+    yield
 
 app = FastAPI(
     title="208 Fence and Gate — Autonomous Business Engine",
-    version="2.0.0",
-    description="Instant Fence Estimations, Stripe Invoicing, BigQuery Streaming, & Swarm Alerts"
+    version="3.0.0",
+    description="Instant Fence Estimations, Stripe Invoicing, BigQuery Streaming, & Unified Brain",
+    lifespan=lifespan,
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(_: Request, exc: RequestValidationError):
+    return JSONResponse(status_code=400, content={"detail": exc.errors()})
 
 STRIPE_ACCOUNT_ID = os.getenv("STRIPE_ACCOUNT_ID", "acct_1SaLhrK0SmOAVeBS")
 OPENCLAW_URL = os.getenv("OPENCLAW_URL", "http://127.0.0.1:18889")
@@ -79,8 +104,62 @@ def root():
     }
 
 @app.get("/health")
-def health():
-    return {"status": "healthy", "timestamp": datetime.now(timezone.utc).isoformat()}
+async def health() -> HealthResponse:
+    return HealthResponse(status="healthy", uptime="active")
+
+
+@app.post("/api/v1/brain/events")
+async def ingest_brain_event(event: BrainEvent) -> BrainEventResponse:
+    try:
+        record, duplicate = await brain_service.ingest(event)
+    except BrainStorageUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return BrainEventResponse(accepted=True, duplicate=duplicate, record=record)
+
+
+@app.get("/api/v1/brain/context")
+async def get_brain_context(
+    source: Optional[str] = None,
+    owner: Optional[str] = None,
+    event_type: Optional[str] = None,
+) -> BrainContextResponse:
+    try:
+        records = await brain_service.context(source=source, owner=owner, event_type=event_type)
+    except BrainStorageUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return BrainContextResponse(count=len(records), records=records)
+
+
+@app.get("/api/v1/brain/context/{event_id}")
+async def get_brain_event(event_id: str) -> BrainEventRecord:
+    record = await brain_service.get(event_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Brain event not found")
+    return record
+
+
+@app.get("/api/v1/brain/status")
+@app.get("/status")
+async def brain_status() -> BrainStatusResponse:
+    storage = await brain_service.storage_status()
+    models = [model.strip() for model in os.getenv("BRAIN_ACTIVE_MODELS", "").split(",") if model.strip()]
+    return BrainStatusResponse(
+        status="degraded" if storage.mode == "degraded" else "healthy",
+        records=len(await brain_service.context()),
+        active_models=models,
+        connected_apps=storage.connected_sources,
+        broker_connectivity="optional",
+        storage=storage,
+    )
+
+
+@app.get("/events/stream")
+async def brain_events_stream():
+    return StreamingResponse(
+        brain_service.stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 @app.post("/quote/fence")
 def create_fence_quote(req: QuoteRequest, background_tasks: BackgroundTasks):

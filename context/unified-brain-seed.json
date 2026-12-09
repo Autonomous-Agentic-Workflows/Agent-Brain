@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "event_type": "deployment.state",
+      "source": "local-screenshot",
+      "source_type": "local_screenshot",
+      "observed_at": "2026-12-08T20:45:00-07:00",
+      "owner": "Autonomous-Agentic-Workflows/Website-Builder",
+      "confidence": 0.7,
+      "staleable": true,
+      "dedupe_key": "repository:Website-Builder:production-merge-launch:2026-12-08",
+      "trace_id": "screenshot-website-builder-production-2026-12-08",
+      "caller": "copilot-session:ba321cbe-b141-4e36-bc74-99f6c34f1282",
+      "provenance": {
+        "source": "local screenshot",
+        "session_id": "ba321cbe-b141-4e36-bc74-99f6c34f1282"
+      },
+      "payload": {
+        "state": "reported_complete",
+        "summary": "Production merge and launch work was reported complete; main and production were considered synchronized in the captured narrative. This is historical observation, not proof of current external availability.",
+        "reported_pages_url": "https://autonomous-agentic-workflows.github.io/Website-Builder/"
+      }
+    },
+    {
+      "event_type": "repository.work",
+      "source": "local-screenshot",
+      "source_type": "local_screenshot",
+      "observed_at": "2026-12-08T20:45:00-07:00",
+      "owner": "Autonomous-Agentic-Workflows/JARVIS",
+      "confidence": 0.8,
+      "staleable": true,
+      "dedupe_key": "repository:JARVIS:merge-branches-pr20:2026-12-08",
+      "trace_id": "screenshot-jarvis-work-2026-12-08",
+      "caller": "copilot-session:75c77b72-09f3-47c7-8ce0-6a2729c0eebc",
+      "provenance": {
+        "source": "local screenshot",
+        "session_id": "75c77b72-09f3-47c7-8ce0-6a2729c0eebc"
+      },
+      "payload": {
+        "state": "merge_session_present",
+        "summary": "The app inventory contained merge-all-remaining-branches work and an open PR 20.",
+        "subordinate_role": "Local agent control plane",
+        "configuration_intent": ["STRIPE_WEBHOOK_SECRET", "LEADS_LOG_PATH"]
+      }
+    },
+    {
+      "event_type": "repository.role",
+      "source": "local-screenshot",
+      "source_type": "local_screenshot",
+      "observed_at": "2026-12-08T20:45:00-07:00",
+      "owner": "Autonomous-Agentic-Workflows/Cowork",
+      "confidence": 0.9,
+      "staleable": true,
+      "dedupe_key": "repository:Cowork:git-repository-setup:2026-12-08",
+      "trace_id": "screenshot-cowork-role-2026-12-08",
+      "caller": "copilot-session:4130d099-9716-4c06-a8ab-d2aa8f1ab59d",
+      "provenance": {
+        "source": "local screenshot",
+        "session_id": "4130d099-9716-4c06-a8ab-d2aa8f1ab59d"
+      },
+      "payload": {"role": "Git repository setup"}
+    },
+    {
+      "event_type": "repository.role",
+      "source": "local-screenshot",
+      "source_type": "local_screenshot",
+      "observed_at": "2026-12-08T20:45:00-07:00",
+      "owner": "local-workspace/ASUS",
+      "confidence": 0.9,
+      "staleable": true,
+      "dedupe_key": "repository:ASUS:performance-audit:2026-12-08",
+      "trace_id": "screenshot-asus-role-2026-12-08",
+      "caller": "copilot-session:5855d045-1b4d-4554-9759-8be1ca7a2373",
+      "provenance": {
+        "source": "local screenshot",
+        "session_id": "5855d045-1b4d-4554-9759-8be1ca7a2373"
+      },
+      "payload": {"role": "Performance audit and fixes"}
+    },
+    {
+      "event_type": "repository.role",
+      "source": "local-screenshot",
+      "source_type": "local_screenshot",
+      "observed_at": "2026-12-08T20:45:00-07:00",
+      "owner": "Autonomous-Agentic-Workflows/Orchestrator",
+      "confidence": 0.8,
+      "staleable": true,
+      "dedupe_key": "repository:Orchestrator:performance-audit:2026-12-08",
+      "trace_id": "screenshot-orchestrator-role-2026-12-08",
+      "caller": "copilot-session:15d95f81-ddca-4a6f-8fee-13d2e0e22c11",
+      "provenance": {
+        "source": "local screenshot",
+        "session_id": "15d95f81-ddca-4a6f-8fee-13d2e0e22c11"
+      },
+      "payload": {
+        "role": "Performance audit and fixes",
+        "integration_role": "Cross-agent orchestration"
+      }
+    },
+    {
+      "event_type": "app.capabilities.observed",
+      "source": "local-screenshot",
+      "source_type": "local_screenshot",
+      "observed_at": "2026-12-08T20:45:00-07:00",
+      "owner": "copilot-app",
+      "confidence": 0.8,
+      "staleable": true,
+      "dedupe_key": "app:copilot:enabled-skills:2026-12-08",
+      "trace_id": "screenshot-copilot-skills-2026-12-08",
+      "caller": "copilot-session:15d95f81-ddca-4a6f-8fee-13d2e0e22c11",
+      "provenance": {
+        "source": "local screenshot",
+        "session_id": "15d95f81-ddca-4a6f-8fee-13d2e0e22c11"
+      },
+      "payload": {
+        "observed_enabled_skills": ["latex", "discover-resources", "every", "github-pr-media"],
+        "interpretation": "UI-observed catalog state, not a claim about per-agent capability or authorization."
+      }
+    },
+    {
+      "event_type": "app.models.observed",
+      "source": "local-screenshot",
+      "source_type": "local_screenshot",
+      "observed_at": "2026-12-08T20:45:00-07:00",
+      "owner": "copilot-app",
+      "confidence": 0.7,
+      "staleable": true,
+      "dedupe_key": "app:copilot:model-preferences:2026-12-08",
+      "trace_id": "screenshot-copilot-models-2026-12-08",
+      "caller": "copilot-session:15d95f81-ddca-4a6f-8fee-13d2e0e22c11",
+      "provenance": {
+        "source": "local screenshot",
+        "session_id": "15d95f81-ddca-4a6f-8fee-13d2e0e22c11"
+      },
+      "payload": {
+        "default_model_observed": "Grok Build Default",
+        "project_coordinator_effort_observed": "High",
+        "toggles_observed": ["Grok 4.7", "Grok 4.6", "Composer 2.5", "Claude Opus 5.5", "Gemini 4 Neon", "GPT-6.2 Son"],
+        "interpretation": "Observed availability and UI configuration only; not a routing authorization."
+      }
+    },
+    {
+      "event_type": "integration.availability.observed",
+      "source": "local-screenshot",
+      "source_type": "local_screenshot",
+      "observed_at": "2026-12-08T20:45:00-07:00",
+      "owner": "copilot-app",
+      "confidence": 0.6,
+      "staleable": true,
+      "dedupe_key": "app:copilot:integration-catalog:2026-12-08",
+      "trace_id": "screenshot-copilot-integrations-2026-12-08",
+      "caller": "copilot-session:15d95f81-ddca-4a6f-8fee-13d2e0e22c11",
+      "provenance": {
+        "source": "local screenshot",
+        "session_id": "15d95f81-ddca-4a6f-8fee-13d2e0e22c11"
+      },
+      "payload": {
+        "possible_integrations_observed": ["Azure plugin", "Notion", "Google Drive", "GitHub", "Linear", "HubSpot", "Stripe"],
+        "connection_state_observed": "disabled in staff or impersonation mode",
+        "interpretation": "Catalog presence does not imply connected, authorized, or successfully authenticated service."
+      }
+    }
+  ]
+}
