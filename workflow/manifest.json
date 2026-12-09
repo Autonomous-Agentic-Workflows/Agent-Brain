@@ -42,7 +42,22 @@
       "dsh": { "status": "installed", "version": "0.2.2-rc.5", "auth": "configured", "notes": "DeepSeek agent CLI bonus provider." },
       "gcloud": { "status": "installed", "version": "595.0.0", "auth": "init-pending", "notes": "Sandbox denies credentials.db writes; run gcloud init/auth from a normal shell." },
       "antigravity": { "status": "installed", "version": "1.5.27", "auth": "config-present", "notes": "agy CLI at AppData\\Local\\agy\\bin; desktop app available." },
-      "ollama": { "status": "installed", "models": ["gemma4-agentic", "gemma4-dev", "gemma4:12b", "qwen3.5:4b", "qwen3.8:27b", "qwen35-fast", "glm-5.3-flash:cloud"], "notes": "Local model pool covers the council/agent provider slots; no gemma3:4b pull needed." }
+      "ollama": {
+        "status": "installed",
+        "version": "0.40.19",
+        "host": "http://127.0.0.1:11434",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU (8.0 GiB, ~6.9 GiB free, CUDA 8.9)",
+        "models": ["gemma4-agentic", "gemma4-dev", "gemma4:12b", "qwen3.5:4b", "qwen3.8:27b", "qwen35-fast", "glm-5.3-flash:cloud"],
+        "run_health": {
+          "gemma4-agentic": "verified serving (Q4_K 12B, 36/49 layers on GPU, ~22 tok/s gen, MTP draft acceptance ~0.8)",
+          "gemma4-dev": "verified serving (8k ctx, ~18-20 tok/s gen)",
+          "gemma4:12b": "verified serving (4096 ctx, greedy lane)",
+          "qwen35-fast": "verified serving (8k ctx, ~41 tok/s gen - fastest local lane)",
+          "qwen3.8:27b": "FAILS TO LOAD on this GPU: Q4_K_M = 15.65 GiB file + 4k ctx needs ~16 GiB device memory vs 7 GiB free; OOM even with 17-20 layers offloaded. Needs a smaller quant (Q3/Q2) or a bigger GPU/virtualized split. Do NOT route codex/responses lane to qwen3.8:27b on this host.",
+          "codex-lane": "Codex /v1/responses requests saw 244,282-token prompts against a 4096-token context (400 errors). Raise context (e.g. OLLAMA_CONTEXT_LENGTH=32768 or per-request num_ctx) on models with room, or point the codex lane at gemma4/qwen35-fast and keep prompts trimmed."
+        },
+        "notes": "Default vram-based context is 4096 on 8 GiB. Verified local lanes: gemma4-agentic, gemma4-dev, gemma4:12b, qwen35-fast."
+      }
     }
   },
   "repositories": {
@@ -142,7 +157,7 @@
       "role": "primary-dev",
       "user_profile": "conor_m5g3qqw",
       "repos_checked_out": ["JARVIS", "Website-Builder", "org-clones/Numera2", "org-clones/fence-estimate-tool", "org-clones/Klarity_Finance"],
-      "notes": "Node v26.13.1 + npm 11.20.0. npm global dir AppData\\Roaming\\npm lacks a user-PATH entry (sandbox blocks registry writes); binaries verified via full paths. gh keyring tokens invalid; GitHub writes go through the connector."
+      "notes": "Node v26.13.1 + npm 11.20.0. npm global dir AppData\\Roaming\\npm lacks a user-PATH entry (sandbox blocks registry writes); binaries verified via full paths. gh keyring tokens invalid; GitHub writes go through the connector. Ollama 0.40.19 running on the RTX 4060 host serving as local lanes for Codex/Claude-style agents."
     },
     "jetson-orin": {
       "role": "device-inference",
