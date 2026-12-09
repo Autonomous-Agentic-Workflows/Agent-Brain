@@ -1,15 +1,24 @@
 # Development loop (all repos) — hub copy
 
-Canonical Cursor source: `C:\Users\conor_m5g3qqw\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-2c4e0407-e0e6-41bf-a508-cfdb205b9117\files\docs\development-loop.md` (snapshot 2026-11-27). This hub copy is the reconciliation layer; the contract below is kept verbatim. Status section at the top tracks what the 2026-12-08 unified-workflow pass and live repo state already resolved.
+Canonical Cursor source: `C:\Users\conor_m5g3qqw\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-2c4e0407-e0e6-41bf-a508-cfdb205b9117\files\docs\development-loop.md` (snapshot 2026-11-27). This hub copy is the reconciliation layer; the contract below is kept verbatim. The Status section and Cycle log track what the live repo state has already resolved.
 
-## Status reconciliation — 2026-12-08
+## Status reconciliation — 2026-12-09 (second pass)
 
-Verified live against the org:
+Live-verified: full per-repo table in [`REPO_CONTEXT_MAP.md`](REPO_CONTEXT_MAP.md).
 
-- **JARVIS**: PRs #2–#6 are no longer open; the lite-mode/CI baseline work is on `main` (`.github/workflows/test.yml` carries the ORC-13/ORC-24 pins and secret-scan job). Only open PR is #21 — Dependabot pip group, **transformers 4.44→5.10.1 and pytest 8→9 are major bumps → Conor go/no-go**.
-- **Agent-Brain**: `App Pipeline` startup_failure is fixed on `main` (steps inlined, no private reusable workflow). Open Cursor PRs #7 and #8 per their own bodies; #8 documents merge order #3 → #8 → #6.
-- **fence-estimate-tool**: PR #9 and stale draft #7 resolved (0 open PRs).
-- **Website-Builder, OmniDev, GenAIMindMapFlowBuilder, fictional-invention**: baseline CI fixes queued as remediation PRs this cycle (see `workflow/progress.json`).
+- **All "Known red CI (baseline)" items below are RESOLVED except two org-config reds** — CodeQL default-setup (public repos) and GitHub Pages enablement (`fence-estimate-tool` deploy FAILED, `Website-Builder` deploy cancelled).
+- JARVIS main GREEN; only open PR is Dependabot #21 (**transformers 5 majors → Conor go/no-go**).
+- Agent-Brain main GREEN; Cursor PRs #7/#8 define the open merge train.
+- GenAIMindMapFlowBuilder, Website-Builder, OmniDev: baseline fixes landed today; mains GREEN.
+- fence-estimate-tool: app CI GREEN via local reusable pipeline; Pages deploy red (org gate).
+- fictional-invention: App Pipeline still red on main → **PR #3** (inline steps, drop private caller) opened and awaiting Conor merge.
+
+## Cycle log — 2026-12-08/09 (hub-copy pass)
+
+- Surveyed all 7 loop repos plus Numera2/Klarity via git API tooling: PR lists, latest `main` push runs, combined statuses.
+- Confirmed the Cursor pod's 2026-12-08 session landed: OmniDev CI repairs (#1..#7), GenA fastapi/starlette fix (#4), fence pydantic/litellm + local reusable pipeline (#11), WB ci.yml fix, fictional-invention pytest workflow + cleanup (#1), JARVIS baseline (former #6), fence PR #9/#7 resolution, Agent-Brain merge-train PRs #7/#8.
+- Opened fictional-invention **PR #3** to clear the last failing main.
+- Superseded/verified stale claims in this document; per-repo "State" lines now point at live-verified rows.
 
 ---
 
@@ -60,48 +69,10 @@ Loop is "done for now" when every active repo has: green `main`, no open PRs old
 
 ## Known red CI (baseline)
 
-- Public/legacy repos: `Code Quality: CodeQL Setup` fails (GitHub default setup).
-- JARVIS `main` (fixed in open PR #6, not yet merged): `gitleaks-action@v2` (`GITLEAKS_LICENSE`), `dependency-review-action@v4` (dependency graph disabled), `rhysd/actionlint@v1` missing ref, `git grep` matching `test.yml` itself, `ghp_` example in ToolBench data, missing `hugginggpt/web/package-lock.json`.
-- GenAIMindMapFlowBuilder: `backend/requirements_minimal.txt` has `fastapi==0.104.1` + `starlette==1.3.1` (`ResolutionImpossible`).
-- Website-Builder: `.github/workflows/ci.yml` uses `cache: 'npm'` with no `package-lock.json` (`bun.lock` repo) and typo `node-node-version: '20'`.
-- OmniDev: `.github/workflows/copilot-setup-steps.yml` is an unedited template snippet (`upload-artifact` with empty `path:` and no workflow triggers/jobs); `ci-cd.yml` and `monthly-release.yml` fail.
-- OmniDev/Agent-Brain `2026-09-18` `App Pipeline` runs on `main`: `startup_failure` (0 steps; `central-actions` is private). Note `Agent-Brain` PR #1 branch run on `2026-11-26` succeeded.
+> Verified 2026-12-09: every item below whose fix did not require org config has landed on `main` (see Status reconciliation). Remaining org-config reds: CodeQL default-setup failures on public repos; GitHub Pages deploys (`fence-estimate-tool` FAIL, `Website-Builder` CANCELLED).
 
 ## Repo sections
 
 Priority order: JARVIS > Agent-Brain > GenAIMindMapFlowBuilder > fence-estimate-tool > fictional-invention > Website-Builder > OmniDev.
 
-### 1. JARVIS (private, `main`)
-Fork of `microsoft/JARVIS` (`hugginggpt/`, `easytool/`, `taskbench/`), proprietary license.
-- Install/test (after PR #6): `cd hugginggpt/server && pip install -r requirements-lite.txt && python -m pytest -q tests`; `python -m py_compile hugginggpt/server/*.py`. A2A (after PR #5): `python -m pytest hugginggpt_a2a`. Web: `cd hugginggpt/web && npm ci && npm run build`. Run: `python awesome_chat.py --config configs/config.lite.yaml --mode cli`. Env: `OPENAI_API_KEY`, `HUGGINGFACE_ACCESS_TOKEN`.
-- State: see Status reconciliation at the top of this file (2026-12-08).
-
-### 2. Agent-Brain (public, `main`)
-208 Fence & Gate Autonomous Business Engine (FastAPI `main.py`) + Stripe Webhook Receiver + Audit/Merkle Service + unified workflow hub (`workflow/`, `context/`).
-- Install/test: `pip install -r requirements.txt pytest && pytest tests/ -q`. Run: `uvicorn main:app --host 0.0.0.0 --port 8080`. Docker: `docker build .`.
-- State: see Status reconciliation — open Cursor PRs #7/#8 define the current merge train.
-
-### 3. GenAIMindMapFlowBuilder (public, `main`)
-FastAPI backend (`backend/app.py`, 5 routers) + React/Vite (`frontend/`); Neurite integration; Claude/Ollama dispatch workflows.
-- Test: `pip install -r backend/requirements_minimal.txt && python -c "from backend.routers import flows, qa, ingestion, sql, nodes"`; `cd frontend && npm ci && npm run build`. Keep `backend/app.py` router registrations in sync with `pr-checks.yml`.
-- State: dependency pin fix is queued this cycle; `vite` 8 PR #1 is a major bump → Conor go/no-go.
-
-### 4. fence-estimate-tool (public, `main`)
-FastAPI estimator on Gemini 2.5 Flash / Vertex AI (`litellm`) for 208 Fence & Gate; Dockerfile.
-- Commands: `pip install -r requirements.txt && uvicorn main:app --host 0.0.0.0 --port 8080`; `docker build .`. Needs Vertex credentials.
-- State: no open PRs; pytest smoke tests for `/estimate` and `/info` remain queued feature work.
-
-### 5. fictional-invention (public, `main`) - vertex_orchestrator
-CrewAI/AutoGen/Aider routed through Vertex AI; REST server; recovery module.
-- Commands: `pip install -e .[dev] && pytest tests/ -q` (44 tests); `PYTHONPATH=src python -m vertex_orchestrator.server`. Env: `GOOGLE_CLOUD_PROJECT` (required), `ORCHESTRATOR_API_KEY`.
-- State: 0 open PRs; App Pipeline green (`2026-10-08`). pytest CI workflow + stray-file cleanup queued this cycle.
-
-### 6. Website-Builder (public, `main`)
-Vite + React 19 + Firebase + Gemini (`bun.lock`, Vitest).
-- Commands: `npm install && npm run build && npm test`.
-- State: `ci.yml` fix (Bun-aware runner, remove npm cache) queued this cycle; `firebase-applet-config.json` public-config check pending.
-
-### 7. OmniDev (public, `main`) - DevGate Android
-Kotlin/Compose Android app, 5 AI providers.
-- Commands: `./gradlew assembleDebug` / `./gradlew lint` (JDK 17+); copy `.env.example` to `.env`.
-- State: broken `copilot-setup-steps.yml` replacement queued this cycle; `ci-cd.yml` needs a local lint/test diagnosis on a networked device.
+Per-repo commands and detail from the 2026-11-27 snapshot remain valid and are now summarized in [`REPO_CONTEXT_MAP.md`](REPO_CONTEXT_MAP.md); state lines there are live-verified and replace the stale per-repo states of this snapshot.
