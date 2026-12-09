@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-08T00:00:00Z",
+  "updated_utc": "2026-12-08T01:30:00Z",
   "tasks": [
     {
       "id": "audit-mock-placeholder-v1",
@@ -73,6 +73,34 @@
       "updated_utc": "2026-12-08T00:00:00Z"
     },
     {
+      "id": "funding-partnership-brief",
+      "state": "done",
+      "guard_level": "standard",
+      "task": {
+        "kind": "deploy",
+        "summary": "Funding and partnership brief published in hub docs",
+        "refs": ["docs/FUNDING_PARTNERSHIP.md"]
+      },
+      "progress": {"phase": "done", "percent": 100},
+      "device": "windows-workstation",
+      "source": "windows-workstation.json",
+      "updated_utc": "2026-12-08T00:00:00Z"
+    },
+    {
+      "id": "lab-website-live",
+      "state": "done",
+      "guard_level": "standard",
+      "task": {
+        "kind": "deploy",
+        "summary": "Lab website published: https://autonomous-agentic-lab.leaflesspine5.chatgpt.site (owner-private deployment)",
+        "refs": ["site/index.html"]
+      },
+      "progress": {"phase": "done", "percent": 100},
+      "device": "windows-workstation",
+      "source": "windows-workstation.json",
+      "updated_utc": "2026-12-08T00:00:00Z"
+    },
+    {
       "id": "recovery-digest-v1",
       "state": "done",
       "guard_level": "sensitive",
@@ -88,14 +116,14 @@
     },
     {
       "id": "remediate-jarvis-test-yml-markers",
-      "state": "in_progress",
+      "state": "done",
       "guard_level": "standard",
       "task": {
         "kind": "fix",
-        "summary": "Remove trailing conflict-markers from JARVIS .github/workflows/test.yml (origin/main)",
+        "summary": "JARVIS test.yml conflict markers verified resolved on remote main (local clone was 5 commits stale)",
         "refs": ["JARVIS/.github/workflows/test.yml"]
       },
-      "progress": {"phase": "in_progress", "percent": 50},
+      "progress": {"phase": "done", "percent": 100},
       "device": "windows-workstation",
       "source": "windows-workstation.json",
       "updated_utc": "2026-12-08T00:00:00Z"
@@ -106,7 +134,7 @@
       "guard_level": "standard",
       "task": {
         "kind": "fix",
-        "summary": "Resolve committed merge-conflict markers across Numera2 (src, package-lock, tsconfig, firebase cache, instructions); needs two-side merge review",
+        "summary": "Resolve committed merge-conflict markers across Numera2 (src, package-lock, tsconfig, firebase cache, instructions); needs payment-stack decision",
         "refs": ["local-recovery/docs/AUDITS/bleed_out_log.md"]
       },
       "progress": {"phase": "queued", "percent": 0},
@@ -157,6 +185,15 @@
         "remediate-secret-history-purge (added from windows-workstation.json)",
         "drive-mirror-authorization (added from windows-workstation.json)",
         "billing-locks-acknowledged (added from windows-workstation.json)"
+      ],
+      "snapshots": ["windows-workstation.json"]
+    },
+    {
+      "at": "2026-12-08T01:30:00Z",
+      "merged": [
+        "remediate-jarvis-test-yml-markers (done, verified on remote main)",
+        "lab-website-live (added, done)",
+        "funding-partnership-brief (added, done)"
       ],
       "snapshots": ["windows-workstation.json"]
     }
