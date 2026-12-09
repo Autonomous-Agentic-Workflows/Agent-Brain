@@ -1,6 +1,6 @@
 {
   "device": "windows-workstation",
-  "updated_utc": "2026-12-08T03:00:00Z",
+  "updated_utc": "2026-12-09T03:00:00Z",
   "operator": "codex",
   "tasks": [
     {
@@ -93,11 +93,35 @@
       "guard_level": "standard",
       "task": {
         "kind": "fix",
-        "summary": "Provider CLI inventory verified on workstation: claude 2.1.337, opencode 1.19.6, gemini 0.73.0, grok 1.0.1, dsh 0.2.2-rc.5, gcloud 595.0.0, antigravity agy 1.5.27, ollama with gemma4-agent models; npm global PATH entry blocked by sandbox registry policy (user-PATH edit pending)",
+        "summary": "Provider CLI inventory verified on workstation: claude 2.1.337, opencode 1.19.6, gemini 0.73.0, grok 1.0.1, dsh 0.2.2-rc.5, gcloud 595.0.0, antigravity agy 1.5.27, ollama with gemma4-agent models",
         "refs": ["workflow/manifest.json providers.provider_clis"]
       },
       "progress": {"phase": "done", "percent": 100},
       "updated_utc": "2026-12-08T03:00:00Z"
+    },
+    {
+      "id": "development-loop-integration",
+      "state": "done",
+      "guard_level": "standard",
+      "task": {
+        "kind": "fix",
+        "summary": "Cursor development-loop contract inherited into hub (docs/DEVELOPMENT_LOOP.md) with second-pass reconciliation; repo context map built from git tooling (docs/REPO_CONTEXT_MAP.md); manifest now registers all 7 loop repos + central-actions",
+        "refs": ["docs/DEVELOPMENT_LOOP.md", "docs/REPO_CONTEXT_MAP.md"]
+      },
+      "progress": {"phase": "done", "percent": 100},
+      "updated_utc": "2026-12-09T03:00:00Z"
+    },
+    {
+      "id": "fictional-invention-pipeline-fix-pr",
+      "state": "queued",
+      "guard_level": "standard",
+      "task": {
+        "kind": "fix",
+        "summary": "PR #3 opened: inline App Pipeline steps, drop private central-actions reusable caller (last failing main in loop); awaiting Conor merge",
+        "refs": ["fictional-invention pull #3"]
+      },
+      "progress": {"phase": "queued", "percent": 0},
+      "updated_utc": "2026-12-09T03:00:00Z"
     },
     {
       "id": "agent-cli-path-entry",
