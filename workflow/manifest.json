@@ -32,6 +32,17 @@
     "huggingface": {
       "status": "inference-token-via-env",
       "notes": "JARVIS HuggingGPT expert model execution."
+    },
+    "provider_clis": {
+      "claude": {"status": "installed", "version": "2.1.337", "auth": "login-pending"},
+      "opencode": {"status": "installed", "version": "1.19.6", "auth": "login-pending"},
+      "codex": {"status": "installed", "version": "app-runtime", "auth": "signed-in"},
+      "gemini": {"status": "installed", "version": "0.73.0", "auth": "configured", "notes": "Self-relaunch spawn denied inside the tool sandbox; runs normally in user terminals."},
+      "grok": {"status": "installed", "version": "1.0.1", "auth": "configured", "notes": "Community vite-kit grok-cli; API-key config lives in repo .grok dir."},
+      "dsh": {"status": "installed", "version": "0.2.2-rc.5", "auth": "configured", "notes": "DeepSeek agent CLI bonus provider."},
+      "gcloud": {"status": "installed", "version": "595.0.0", "auth": "init-pending", "notes": "Sandbox denies credentials.db writes; run gcloud init/auth from a normal shell."},
+      "antigravity": {"status": "installed", "version": "1.5.27", "auth": "config-present", "notes": "agy CLI at AppData\\Local\\agy\\bin; desktop app available."},
+      "ollama": {"status": "installed", "models": ["gemma4-agentic", "gemma4-dev", "gemma4:12b", "qwen3.5:4b", "qwen3.8:27b", "qwen35-fast", "glm-5.3-flash:cloud"], "notes": "Local model pool covers the council/agent provider slots; no gemma3:4b pull needed."}
     }
   },
   "repositories": {
@@ -107,7 +118,7 @@
       "role": "primary-dev",
       "user_profile": "conor_m5g3qqw",
       "repos_checked_out": ["JARVIS", "Website-Builder", "org-clones/Numera2", "org-clones/fence-estimate-tool", "org-clones/Klarity_Finance"],
-      "notes": "Local git push/fetch currently fails (gh keyring token invalid). GitHub writes go through the connector."
+      "notes": "Node v26.13.1 + npm 11.20.0. npm global dir AppData\\Roaming\\npm lacks a user-PATH entry (sandbox blocks registry writes); binaries verified via full paths. gh keyring tokens invalid; GitHub writes go through the connector."
     },
     "jetson-orin": {
       "role": "device-inference",
