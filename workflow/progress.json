@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-09T03:00:00Z",
+  "updated_utc": "2026-12-09T03:20:00Z",
   "tasks": [
     {
       "id": "agent-cli-path-entry",
@@ -130,17 +130,17 @@
     },
     {
       "id": "fictional-invention-pipeline-fix-pr",
-      "state": "queued",
+      "state": "done",
       "guard_level": "standard",
       "task": {
         "kind": "fix",
-        "summary": "PR #3 open on fictional-invention: inline App Pipeline steps, drop private central-actions reusable caller (commit 1e1eaea on cursor/central-actions-pipeline-fix-1209); awaiting Conor merge. GitHub currently reports mergeable=false (base conflict); merge-order note recorded in Agent-Brain PR #8 body",
-        "refs": ["https://github.com/Autonomous-Agentic-Workflows/fictional-invention/pull/3", "docs/DEVELOPMENT_LOOP.md"]
+        "summary": "App Pipeline private-caller fix landed via fictional-invention PR #2 (cursor/local-app-pipeline-4e2f, merged 2026-12-09T02:25:36Z with admin override per sweep, merge commit 47563199337be50733c626511e69797fbcb8a045); PR #3 same fix now superseded/queued to close on Conor nod",
+        "refs": ["https://github.com/Autonomous-Agentic-Workflows/fictional-invention/pull/2", "https://github.com/Autonomous-Agentic-Workflows/fictional-invention/pull/3", "docs/DEVELOPMENT_LOOP.md"]
       },
-      "progress": {"phase": "queued", "percent": 90},
+      "progress": {"phase": "done", "percent": 100},
       "device": "windows-workstation",
       "source": "windows-workstation.json",
-      "updated_utc": "2026-12-09T03:00:00Z"
+      "updated_utc": "2026-12-09T03:20:00Z"
     },
     {
       "id": "funding-partnership-brief",
@@ -320,6 +320,15 @@
         "fictional-invention-pipeline-fix-pr (added from snapshot 5ce2d1f9, queued; PR #3 open and awaiting Conor merge, GitHub reports mergeable=false base conflict)",
         "ollama-local-lane-health (added, done; verified lanes + qwen3.8:27b OOM + codex context overflow recorded in manifest run_health)",
         "remediate-numera2-conflicts (summary refined with payment-stack decision detail)"
+      ],
+      "snapshots": ["windows-workstation.json"]
+    },
+    {
+      "at": "2026-12-09T03:20:00Z",
+      "merged": [
+        "fictional-invention-pipeline-fix-pr (done; superseded by PR #2 merged 2026-12-09T02:25:36Z with admin override per morning sweep, merge commit 47563199337be50733c626511e69797fbcb8a045; PR #3 open and redundant, pending close)",
+        "sweep PR record: council-of-high-intelligence #1 merged 02:25:39Z (merge commit 5cbe90d891365bbcbec30b5a8dca7fdb6476392e, admin override; owner follow-up tag v1.0.0 on merge commit), agent-hub #2 merged 02:25:31Z (merge commit b7f44ea3672d481edb3e249c0dab10448f20b480, clean)",
+        "sweep holds verified: inherit #1 held - secret-scan failure is gitleaks org-license missing + deprecated args input on security.yml (no secret finding; also dependency-review blocked by org dependency-graph/GAS setting and actionlint SC2337 pre-existing in security.yml), agent-lightning #33 held - CPU Test run 48210821099 fails Lint-next pyright-slow plus Test latest/3.13 jobs (AgentOps/LLM proxy/Store)"
       ],
       "snapshots": ["windows-workstation.json"]
     }
