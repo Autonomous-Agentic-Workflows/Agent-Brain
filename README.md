@@ -13,6 +13,25 @@ The `context/` tree here (`shared-context.json`, `contextmap.py`, `wiki/`) is a 
 - Fence / 208 F&G business engine pieces (`main.py`, Stripe webhook helpers, audit services)
 - Docs under `docs/` for webhook setup (no secret values)
 
+## Unified workflow hub (this repo)
+
+The cross-provider agentic workflow is coordinated from this repository:
+
+- `workflow/manifest.json` — provider, repository, device, and agent registry
+- `workflow/UNIFIED_WORKFLOW.md` — the fleet operating contract (agent message bus, shared
+  progress, production gate)
+- `workflow/progress.json` + `workflow/snapshots/` — fleet task states; merge with
+  `python workflow/sync_shared_context.py merge`
+- `.github/workflows/workflow-sync-check.yml` — production-gate CI (schema + snapshots +
+  conflict-marker scan)
+- `site/index.html` — the Autonomous Agentic Lab website (live at
+  autonomous-agentic-lab.leaflesspine5.chatgpt.site)
+- `docs/FUNDING_PARTNERSHIP.md` — funding and partnership brief
+
+Detailed audit, recovery, and production-push deliverables live in the private
+`Autonomous-Agentic-Workflows/local-recovery` workspace (pointer list in
+`workflow/audit-links.md`).
+
 ## Safety
 
 Do not commit recovery mnemonics, WIF keys, or live API secrets. Wallet recovery material belongs outside git (Linear ORC-20 / ORC-22).
