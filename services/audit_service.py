@@ -50,6 +50,10 @@ class AuditService:
                 logger.warning(f"Could not initialize BigQuery client (running in offline/mock fallback): {e}")
         return self._bq_client
 
+    @property
+    def buffered_record_count(self) -> int:
+        return len(self._in_memory_buffer)
+
     def process_event(self, event: StateChangeEvent) -> AuditRecord:
         """
         Transforms a StateChangeEvent into an immutable AuditRecord with SHA-256 Merkle hash.
@@ -87,7 +91,7 @@ class AuditService:
             }
         ]
 
-        client = self.bq_client
+        client = await asyncio.to_thread(lambda: self.bq_client)
         if client is None:
             logger.warning("BigQuery client unavailable. Buffering audit record in-memory.")
             self._in_memory_buffer.append(rows_to_insert[0])

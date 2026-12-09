@@ -13,6 +13,30 @@ The `context/` tree here (`shared-context.json`, `contextmap.py`, `wiki/`) is a 
 - Fence / 208 F&G business engine pieces (`main.py`, Stripe webhook helpers, audit services)
 - Docs under `docs/` for webhook setup (no secret values)
 
+## Unified brain contract
+
+Agent-Brain is the integration boundary for neural execution, orchestration, context
+maps, and durable audit storage:
+
+- `POST /api/v1/brain/events` validates and ingests a typed event, deduplicates it by
+  `dedupe_key`, appends it to a durable local log, computes a SHA-256 chain hash, and
+  records an audit row in BigQuery when ADC is available.
+- `GET /api/v1/brain/context` exposes the deduplicated context view with optional
+  `source`, `owner`, and `event_type` filters.
+- `GET /api/v1/brain/context/{event_id}` retrieves one record.
+- `GET /api/v1/brain/status` and `GET /status` report model, source, and storage state.
+- `GET /events/stream` streams accepted records as server-sent events.
+
+Every event carries `observed_at`, `owner`, `source_type`, `confidence`, `staleable`,
+provenance, a `trace_id`, and a stable semantic `dedupe_key`. Fields for secrets,
+tokens, private keys, mnemonics, passwords, and related credentials are rejected.
+Historical screenshot observations live in `context/unified-brain-seed.json`; they
+remain explicitly stale-able and do not prove current deployment or authentication.
+
+Configuration is opt-in through the `BRAIN_*` variables documented in `.env.example`.
+BigQuery remains an audit sink, while the local append-only log is the default durable
+fallback for development and Cloud Run deployments with writable `/tmp`.
+
 ## Unified workflow hub (this repo)
 
 The cross-provider agentic workflow is coordinated from this repository:
