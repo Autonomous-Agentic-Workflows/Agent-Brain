@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-08T01:30:00Z",
+  "updated_utc": "2026-12-08T02:00:00Z",
   "tasks": [
     {
       "id": "audit-mock-placeholder-v1",
@@ -64,13 +64,27 @@
       "guard_level": "standard",
       "task": {
         "kind": "deploy",
-        "summary": "Complete Google Drive connector authorization, then run the MasterRecovery3 doc mirror protocol",
-        "refs": ["local-recovery/docs/SESSION_SOURCE_OF_TRUTH.md"]
+        "summary": "Create the MasterRecovery3 Workflow Source of Truth Google Doc and mirror the canonical repo file (evidence table ready); blocked on Drive connector tool instability",
+        "refs": ["local-recovery/docs/RECOVERY_DIGEST.md"]
       },
       "progress": {"phase": "queued", "percent": 0},
       "device": "windows-workstation",
       "source": "windows-workstation.json",
-      "updated_utc": "2026-12-08T00:00:00Z"
+      "updated_utc": "2026-12-08T02:00:00Z"
+    },
+    {
+      "id": "drive-mirror-evidence-pass",
+      "state": "done",
+      "guard_level": "standard",
+      "task": {
+        "kind": "recover",
+        "summary": "Drive mirror evidence pass completed on recovery account; doc creation paused mid-protocol on connector tool instability",
+        "refs": ["local-recovery/docs/RECOVERY_DIGEST.md"]
+      },
+      "progress": {"phase": "done", "percent": 100},
+      "device": "windows-workstation",
+      "source": "windows-workstation.json",
+      "updated_utc": "2026-12-08T02:00:00Z"
     },
     {
       "id": "funding-partnership-brief",
@@ -92,13 +106,13 @@
       "guard_level": "standard",
       "task": {
         "kind": "deploy",
-        "summary": "Lab website published: https://autonomous-agentic-lab.leaflesspine5.chatgpt.site (owner-private deployment)",
+        "summary": "Lab website published publicly: https://autonomous-agentic-lab.leaflesspine5.chatgpt.site",
         "refs": ["site/index.html"]
       },
       "progress": {"phase": "done", "percent": 100},
       "device": "windows-workstation",
       "source": "windows-workstation.json",
-      "updated_utc": "2026-12-08T00:00:00Z"
+      "updated_utc": "2026-12-08T01:40:00Z"
     },
     {
       "id": "recovery-digest-v1",
@@ -113,6 +127,20 @@
       "device": "windows-workstation",
       "source": "windows-workstation.json",
       "updated_utc": "2026-12-08T00:00:00Z"
+    },
+    {
+      "id": "recovery-purge-runbook-prepared",
+      "state": "done",
+      "guard_level": "critical",
+      "task": {
+        "kind": "recover",
+        "summary": "Executed-ready purge runbook committed (rotate first, filter-repo rewrite, verify); awaiting owner Checkpoint A authorization",
+        "refs": ["local-recovery/docs/ops/PURGE_RUNBOOK.md"]
+      },
+      "progress": {"phase": "done", "percent": 100},
+      "device": "windows-workstation",
+      "source": "windows-workstation.json",
+      "updated_utc": "2026-12-08T02:00:00Z"
     },
     {
       "id": "remediate-jarvis-test-yml-markers",
@@ -148,13 +176,13 @@
       "guard_level": "critical",
       "task": {
         "kind": "recover",
-        "summary": "Purge sensitive recovery material from git history and rotate exposed credentials; requires user authorization",
-        "refs": ["local-recovery/docs/AUDITS/bleed_out_log.md"]
+        "summary": "Execute docs/ops/PURGE_RUNBOOK.md: Checkpoint A rotation, B history rewrite, C verification; requires user authorization",
+        "refs": ["local-recovery/docs/ops/PURGE_RUNBOOK.md"]
       },
       "progress": {"phase": "queued", "percent": 0},
       "device": "windows-workstation",
       "source": "windows-workstation.json",
-      "updated_utc": "2026-12-08T00:00:00Z"
+      "updated_utc": "2026-12-08T02:00:00Z"
     },
     {
       "id": "unified-workflow-hub",
@@ -162,13 +190,13 @@
       "guard_level": "standard",
       "task": {
         "kind": "fix",
-        "summary": "Unified workflow hub: manifest, contract, fleet sync CLI, gate CI, lab website",
+        "summary": "Unified workflow hub: manifest, contract, fleet sync CLI, gate CI, lab website; hub CI fully green",
         "refs": ["workflow/manifest.json", "workflow/UNIFIED_WORKFLOW.md", ".github/workflows/workflow-sync-check.yml"]
       },
       "progress": {"phase": "done", "percent": 100},
       "device": "windows-workstation",
       "source": "windows-workstation.json",
-      "updated_utc": "2026-12-08T00:00:00Z"
+      "updated_utc": "2026-12-08T02:00:00Z"
     }
   ],
   "history": [
@@ -194,6 +222,16 @@
         "remediate-jarvis-test-yml-markers (done, verified on remote main)",
         "lab-website-live (added, done)",
         "funding-partnership-brief (added, done)"
+      ],
+      "snapshots": ["windows-workstation.json"]
+    },
+    {
+      "at": "2026-12-08T02:00:00Z",
+      "merged": [
+        "recovery-purge-runbook-prepared (added, done)",
+        "drive-mirror-evidence-pass (added, done)",
+        "lab-website-live (updated, published publicly)",
+        "unified-workflow-hub (updated, hub CI fully green)"
       ],
       "snapshots": ["windows-workstation.json"]
     }
