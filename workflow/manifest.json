@@ -33,6 +33,23 @@
       "status": "inference-token-via-env",
       "notes": "JARVIS HuggingGPT expert model execution."
     },
+    "openai": {
+      "status": "wired",
+      "routing_tiers": {"high": "gpt-5.4", "mid": "gpt-5.4"},
+      "auth_note": "No static keys; credentials resolve through the workflow env contract (OPENAI_API_KEY -> repo secret). Codex CLI is signed in on the workstation as the interactive OpenAI lane.",
+      "fallbacks": ["openrouter", "ollama"],
+      "wired_at": "2026-12-09",
+      "refs": ["agent-hub providers/auto-route-defaults.yaml (openai tiers + fallback_chains.openai)", "agent-hub schemas/workflow.v1.json (providers enum)"]
+    },
+    "opensource": {
+      "status": "wired",
+      "routing_tiers": {"high": "gemma4-agentic (local ollama, ~22-24 tok/s)", "mid": "qwen35-fast (local ollama, ~41-43 tok/s)"},
+      "runtime": "Owner workstation Ollama 0.40.19 on RTX 4060 (8 GiB): native http://127.0.0.1:11434, OpenAI-compat http://127.0.0.1:11434/v1, bridge proxy http://127.0.0.1:8787/v1",
+      "cloud_fallback": "nvidia_nim / openrouter archetypes carry OSS families; NIM ids are verify-before-release per repo docs",
+      "excluded": ["glm-5.3-flash:cloud (license unknown, not for monetized work)", "qwen3.8:27b (cannot load on 8 GiB host)"],
+      "wired_at": "2026-12-09",
+      "refs": ["agent-hub providers/auto-route-defaults.yaml (opensource seat + fallback chain)", "agent-hub schemas/workflow.v1.json (opensource in agents.provider enum, failure_policy, providerSlotRef slot pattern)"]
+    },
     "provider_clis": {
       "claude": { "status": "installed", "version": "2.1.337", "auth": "login-pending" },
       "opencode": { "status": "installed", "version": "1.19.6", "auth": "login-pending" },
@@ -149,7 +166,7 @@
       "role": "multi-model-agent-kit",
       "url": "https://github.com/Autonomous-Agentic-Workflows/council-of-high-intelligence",
       "visibility": "public",
-      "description": "18-member multi-provider deliberation council (CC0 fork)."
+      "description": "18-member multi-provider deliberation council (CC0 fork, v1.0.0 landed via PR #1 admin override)."
     }
   },
   "devices": {
