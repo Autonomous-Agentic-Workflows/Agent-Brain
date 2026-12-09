@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-08T03:00:00Z",
+  "updated_utc": "2026-12-09T03:00:00Z",
   "tasks": [
     {
       "id": "agent-cli-path-entry",
@@ -87,6 +87,20 @@
       "updated_utc": "2026-12-08T00:00:00Z"
     },
     {
+      "id": "development-loop-integration",
+      "state": "done",
+      "guard_level": "standard",
+      "task": {
+        "kind": "fix",
+        "summary": "Development loop cursor contract integrated: docs/DEVELOPMENT_LOOP.md with per-repo loop entries and 2026-12-09 reconciliation; context map committed (docs/REPO_CONTEXT_MAP.md)",
+        "refs": ["docs/DEVELOPMENT_LOOP.md", "docs/REPO_CONTEXT_MAP.md"]
+      },
+      "progress": {"phase": "done", "percent": 100},
+      "device": "windows-workstation",
+      "source": "windows-workstation.json",
+      "updated_utc": "2026-12-09T03:00:00Z"
+    },
+    {
       "id": "drive-mirror-authorization",
       "state": "queued",
       "guard_level": "standard",
@@ -115,6 +129,20 @@
       "updated_utc": "2026-12-08T02:00:00Z"
     },
     {
+      "id": "fictional-invention-pipeline-fix-pr",
+      "state": "queued",
+      "guard_level": "standard",
+      "task": {
+        "kind": "fix",
+        "summary": "PR #3 open on fictional-invention: inline App Pipeline steps, drop private central-actions reusable caller (commit 1e1eaea on cursor/central-actions-pipeline-fix-1209); awaiting Conor merge. GitHub currently reports mergeable=false (base conflict); merge-order note recorded in Agent-Brain PR #8 body",
+        "refs": ["https://github.com/Autonomous-Agentic-Workflows/fictional-invention/pull/3", "docs/DEVELOPMENT_LOOP.md"]
+      },
+      "progress": {"phase": "queued", "percent": 90},
+      "device": "windows-workstation",
+      "source": "windows-workstation.json",
+      "updated_utc": "2026-12-09T03:00:00Z"
+    },
+    {
       "id": "funding-partnership-brief",
       "state": "done",
       "guard_level": "standard",
@@ -141,6 +169,20 @@
       "device": "windows-workstation",
       "source": "windows-workstation.json",
       "updated_utc": "2026-12-08T01:40:00Z"
+    },
+    {
+      "id": "ollama-local-lane-health",
+      "state": "done",
+      "guard_level": "standard",
+      "task": {
+        "kind": "audit",
+        "summary": "Ollama lanes verified on RTX 4060 (8 GiB): gemma4-agentic ~22 tok/s, gemma4-dev, gemma4:12b, qwen35-fast ~41 tok/s all serving; qwen3.8:27b cannot load (15.65 GiB model vs ~7 GiB free, OOM with 17-20 layers offloaded) and codex /v1/responses lane saw 244k-token prompts overflow the 4096 default context. Health and guidance recorded in manifest run_health",
+        "refs": ["workflow/manifest.json providers.provider_clis.ollama.run_health"]
+      },
+      "progress": {"phase": "done", "percent": 100},
+      "device": "windows-workstation",
+      "source": "windows-workstation.json",
+      "updated_utc": "2026-12-09T03:00:00Z"
     },
     {
       "id": "recovery-digest-v1",
@@ -190,7 +232,7 @@
       "guard_level": "standard",
       "task": {
         "kind": "fix",
-        "summary": "Resolve committed merge-conflict markers across Numera2 (src, package-lock, tsconfig, firebase cache, instructions); needs payment-stack decision",
+        "summary": "Resolve committed merge-conflict markers across Numera2 (src, package-lock, tsconfig, firebase cache, instructions); needs payment-stack decision (Stripe Elements/Products modal expects getProducts/Product vs payment-link service)",
         "refs": ["local-recovery/docs/AUDITS/bleed_out_log.md"]
       },
       "progress": {"phase": "queued", "percent": 0},
@@ -268,6 +310,16 @@
       "merged": [
         "agent-cli-provisioning (added, done)",
         "agent-cli-path-entry (added, queued pending user PATH edit)"
+      ],
+      "snapshots": ["windows-workstation.json"]
+    },
+    {
+      "at": "2026-12-09T03:00:00Z",
+      "merged": [
+        "development-loop-integration (added, done; DEVELOPMENT_LOOP.md + REPO_CONTEXT_MAP.md committed)",
+        "fictional-invention-pipeline-fix-pr (added from snapshot 5ce2d1f9, queued; PR #3 open and awaiting Conor merge, GitHub reports mergeable=false base conflict)",
+        "ollama-local-lane-health (added, done; verified lanes + qwen3.8:27b OOM + codex context overflow recorded in manifest run_health)",
+        "remediate-numera2-conflicts (summary refined with payment-stack decision detail)"
       ],
       "snapshots": ["windows-workstation.json"]
     }
