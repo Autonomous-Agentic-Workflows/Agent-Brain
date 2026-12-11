@@ -14,22 +14,8 @@ permissions:
   actions: read
 
 jobs:
-  build-and-scan:
-    name: Build and scan (production)
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
-        with:
-          languages: python
-        continue-on-error: true
-
-      - name: Perform CodeQL analysis
-        uses: github/codeql-action/analyze@v3
-        continue-on-error: true
-
-      - name: Build
-        run: echo "Building for production"
+  call-central-devops:
+    uses: ./.github/workflows/central-ci-local.yml
+    with:
+      environment: production
+      language: python
