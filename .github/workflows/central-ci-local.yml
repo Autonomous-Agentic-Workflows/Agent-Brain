@@ -20,12 +20,12 @@ on:
 permissions:
   contents: read
   security-events: write
-  id-token: write
 
 jobs:
   build-and-scan:
     name: Build and scan (${{ inputs.environment }})
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -51,6 +51,8 @@ jobs:
         continue-on-error: true
 
       - name: Build
+        env:
+          TARGET_ENV: ${{ inputs.environment }}
         run: |
-          echo "Building for ${{ inputs.environment }}"
+          echo "Building for ${TARGET_ENV}"
           python -c "import fastapi, uvicorn, pydantic, stripe; print('pydantic', pydantic.VERSION)"

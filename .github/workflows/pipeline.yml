@@ -10,11 +10,14 @@ on:
 permissions:
   contents: read
   security-events: write
-  id-token: write
-  actions: read
+
+concurrency:
+  group: app-pipeline-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   call-central-devops:
+    timeout-minutes: 30
     uses: ./.github/workflows/central-ci-local.yml
     with:
       environment: production
