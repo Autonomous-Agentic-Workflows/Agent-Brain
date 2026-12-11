@@ -272,6 +272,15 @@ def test_tolerance_default_when_unset(temp_events_log: str):
     assert mod.WEBHOOK_TOLERANCE_SECONDS == 300
 
 
+def test_main_unified_api_has_no_stripe_webhook_routes():
+    """PR #9 unified brain must not expose unsigned Stripe ingress on main:app."""
+    from main import app
+
+    paths = {getattr(route, "path", None) for route in app.routes}
+    assert "/webhook" not in paths
+    assert "/webhook/dev" not in paths
+
+
 def test_assert_startup_exits_when_misconfigured():
     mod = _load_receiver_module(
         {
