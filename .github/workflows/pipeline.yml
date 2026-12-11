@@ -10,12 +10,10 @@ on:
 permissions:
   contents: read
   security-events: write
-  # Required to `uses:` ./.github/workflows/central-ci-local.yml (same-repo reusable workflow).
-  actions: read
 
 concurrency:
   group: app-pipeline-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   call-central-devops:
