@@ -1,6 +1,5 @@
 ﻿"""
 208 Fence and Gate — Autonomous Business Engine & Agent-Brain API
-Stripe Account: acct_1SaLhrK0SmOAVeBS
 """
 from __future__ import annotations
 import os, sys, json, time, uuid, urllib.request
@@ -41,9 +40,9 @@ app = FastAPI(
 async def validation_exception_handler(_: Request, exc: RequestValidationError):
     return JSONResponse(status_code=400, content={"detail": exc.errors()})
 
-STRIPE_ACCOUNT_ID = os.getenv("STRIPE_ACCOUNT_ID", "acct_1SaLhrK0SmOAVeBS")
+STRIPE_ACCOUNT_ID = os.getenv("STRIPE_ACCOUNT_ID", "").strip()
 OPENCLAW_URL = os.getenv("OPENCLAW_URL", "http://127.0.0.1:18889")
-TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "7023239757")
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 LEADS_LOG_PATH = Path(os.getenv("LEADS_LOG_PATH",
     r"C:\Users\jayla\data\leads.jsonl" if os.name == "nt"
     else "/mnt/c/Users/jayla/data/leads.jsonl"))
@@ -81,6 +80,8 @@ def _log_lead(record: dict) -> None:
         pass
 
 def _notify_openclaw(message: str) -> None:
+    if not TELEGRAM_CHAT_ID:
+        return
     try:
         payload = json.dumps({
             "event": "NEW_FENCE_LEAD",
@@ -95,13 +96,15 @@ def _notify_openclaw(message: str) -> None:
 
 @app.get("/")
 def root():
-    return {
+    root_payload: Dict[str, Any] = {
         "business": "208 Fence and Gate",
         "service": "Autonomous Estimator & Stripe Ingress",
         "status": "online",
-        "stripe_account": STRIPE_ACCOUNT_ID,
-        "supported_materials": list(MATERIAL_RATES.keys())
+        "supported_materials": list(MATERIAL_RATES.keys()),
     }
+    if STRIPE_ACCOUNT_ID:
+        root_payload["stripe_account"] = STRIPE_ACCOUNT_ID
+    return root_payload
 
 @app.get("/health")
 async def health() -> HealthResponse:
@@ -202,9 +205,9 @@ def create_fence_quote(req: QuoteRequest, background_tasks: BackgroundTasks):
             "currency": "USD"
         },
         "stripe_checkout": {
-            "account_id": STRIPE_ACCOUNT_ID,
             "draft_invoice_id": stripe_invoice_id,
-            "deposit_url": f"https://buy.stripe.com/live_208fence_{quote_id.lower()}"
+            "deposit_url": f"https://buy.stripe.com/live_208fence_{quote_id.lower()}",
+            **({"account_id": STRIPE_ACCOUNT_ID} if STRIPE_ACCOUNT_ID else {}),
         }
     }
     background_tasks.add_task(_log_lead, res)

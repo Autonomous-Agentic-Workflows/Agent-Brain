@@ -1,12 +1,12 @@
 """
 Stripe Webhook Receiver — 208 Fence and Gate (BETA / safe mode)
 ================================================================
-FastAPI service on http://127.0.0.1:18892 that:
+FastAPI service that:
   • Accepts Stripe webhook events (payment_intent.succeeded, invoice.paid,
     checkout.session.completed, and any other event type).
   • Verifies the Stripe-Signature header using STRIPE_WEBHOOK_SECRET from env.
-  • Falls back to unsigned / dev mode (clearly logged) when no secret is set.
-  • Appends parsed events as JSONL to C:\\Users\\jayla\\data\\stripe_events.jsonl
+  • Refuses to start without STRIPE_WEBHOOK_SECRET (fail closed).
+  • Appends verified events as JSONL to the configured events log path.
   • Exposes GET /health → 200
 
 NEVER hardcodes keys.  NEVER creates live webhook endpoints.
@@ -16,10 +16,11 @@ from __future__ import annotations
 import json
 import logging
 import os
-import time
+import sys
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Literal, Optional
 
 import stripe
 from fastapi import FastAPI, Header, HTTPException, Request
@@ -28,13 +29,20 @@ from pydantic import BaseModel
 # ── Config ────────────────────────────────────────────────────────────────────
 
 WEBHOOK_PORT = int(os.getenv("STRIPE_WEBHOOK_PORT", "18892"))
+WEBHOOK_BIND_HOST = os.getenv("STRIPE_WEBHOOK_BIND_HOST", "127.0.0.1").strip()
 WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "").strip()
+
+WEBHOOK_TOLERANCE_MIN_SECONDS = 1
+WEBHOOK_TOLERANCE_MAX_SECONDS = 600
+WEBHOOK_TOLERANCE_DEFAULT_SECONDS = 300
+
+INVALID_SIGNATURE_DETAIL = "invalid signature"
+INVALID_SIGNATURE_LOG = "Webhook signature verification failed"
+
 # BETA: only test keys, never live
 STRIPE_API_KEY = os.getenv("STRIPE_API_KEY", "").strip()  # optional, test key only
 
 # Cross-platform events log path.
-# On Windows: C:\Users\jayla\data\stripe_events.jsonl
-# On WSL/Linux: /mnt/c/Users/jayla/data/stripe_events.jsonl
 _DEFAULT_EVENTS_LOG = r"C:\Users\jayla\data\stripe_events.jsonl"
 _events_log_env = os.getenv("STRIPE_EVENTS_LOG", "")
 if _events_log_env:
@@ -42,7 +50,6 @@ if _events_log_env:
 elif os.name == "nt":
     EVENTS_LOG_PATH = Path(_DEFAULT_EVENTS_LOG)
 else:
-    # WSL / Linux — translate the Windows path
     EVENTS_LOG_PATH = Path("/mnt/c/Users/jayla/data/stripe_events.jsonl")
 
 # Event types we explicitly handle (others are still logged)
@@ -58,31 +65,87 @@ logging.basicConfig(
 )
 logger = logging.getLogger("stripe_webhook_receiver")
 
+WebhookMode = Literal["signed"]
+
+
+def parse_webhook_tolerance_seconds(raw: str | None) -> int:
+    """
+    Parse STRIPE_WEBHOOK_TOLERANCE_SECONDS.
+
+    Allowed range: 1–600 inclusive. Default 300 when unset or blank.
+    """
+    if raw is None or not str(raw).strip():
+        return WEBHOOK_TOLERANCE_DEFAULT_SECONDS
+    try:
+        value = int(str(raw).strip())
+    except ValueError as exc:
+        raise RuntimeError(
+            "STRIPE_WEBHOOK_TOLERANCE_SECONDS must be an integer between "
+            f"{WEBHOOK_TOLERANCE_MIN_SECONDS} and {WEBHOOK_TOLERANCE_MAX_SECONDS}."
+        ) from exc
+    if value < WEBHOOK_TOLERANCE_MIN_SECONDS or value > WEBHOOK_TOLERANCE_MAX_SECONDS:
+        raise RuntimeError(
+            "STRIPE_WEBHOOK_TOLERANCE_SECONDS must be between "
+            f"{WEBHOOK_TOLERANCE_MIN_SECONDS} and {WEBHOOK_TOLERANCE_MAX_SECONDS} "
+            f"(got {value})."
+        )
+    return value
+
+
+WEBHOOK_TOLERANCE_SECONDS = parse_webhook_tolerance_seconds(
+    os.getenv("STRIPE_WEBHOOK_TOLERANCE_SECONDS")
+)
+
+
+def resolve_webhook_mode() -> WebhookMode:
+    """Validate configuration and confirm signed webhook mode."""
+    if not WEBHOOK_SECRET:
+        raise RuntimeError(
+            "STRIPE_WEBHOOK_SECRET is required. Set STRIPE_WEBHOOK_SECRET to your "
+            "Stripe webhook signing secret (whsec_…). For local testing, run "
+            "`stripe listen --forward-to localhost:<port>/webhook` and use the "
+            "printed test-mode secret."
+        )
+    return "signed"
+
+
+def assert_startup_configuration() -> WebhookMode:
+    """Validate configuration; exit the process on failure (CLI entrypoint)."""
+    try:
+        return resolve_webhook_mode()
+    except RuntimeError as exc:
+        logger.error("%s", exc)
+        sys.exit(1)
+
+
+@asynccontextmanager
+async def _lifespan(app: FastAPI):
+    app.state.webhook_mode = resolve_webhook_mode()  # type: ignore[attr-defined]
+    logger.info("Signature verification ENABLED (STRIPE_WEBHOOK_SECRET set).")
+    yield
+
+
 # ── Stripe SDK config (safe — only if test key provided) ─────────────────────
 if STRIPE_API_KEY:
     if STRIPE_API_KEY.startswith("sk_live"):
-        logger.error("❌  STRIPE_API_KEY is a LIVE key — refusing to use it in BETA mode. "
-                      "Set STRIPE_API_KEY to a test key (sk_test_…) or unset it.")
-        STRIPE_API_KEY = ""  # force-disable
+        logger.error(
+            "STRIPE_API_KEY is a LIVE key — refusing to use it in BETA mode. "
+            "Set STRIPE_API_KEY to a test key (sk_test_…) or unset it."
+        )
+        STRIPE_API_KEY = ""
     else:
         stripe.api_key = STRIPE_API_KEY
         logger.info("Stripe SDK initialised with test key.")
 else:
     logger.info("No STRIPE_API_KEY set — SDK calls disabled (webhook receive still works).")
 
-if WEBHOOK_SECRET:
-    logger.info("✅  Signature verification ENABLED (STRIPE_WEBHOOK_SECRET present).")
-else:
-    logger.warning("⚠️  STRIPE_WEBHOOK_SECRET not set — running in UNSIGNED / DEV mode. "
-                   "All incoming events will be accepted WITHOUT signature verification. "
-                   "Set STRIPE_WEBHOOK_SECRET for production use.")
-
 # ── App ───────────────────────────────────────────────────────────────────────
 
 app = FastAPI(
     title="208 F&G Stripe Webhook Receiver",
-    version="1.0.0",
-    description="BETA-mode Stripe webhook receiver for the Fence Tool. Port 18892.",
+    version="1.2.0",
+    description="BETA-mode Stripe webhook receiver for the Fence Tool.",
+    lifespan=_lifespan,
 )
 
 
@@ -97,6 +160,10 @@ class HealthResponse(BaseModel):
 
 def _utcnow() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _current_mode(app: FastAPI) -> str:
+    return getattr(app.state, "webhook_mode", "signed")
 
 
 def _append_event(record: Dict[str, Any]) -> None:
@@ -116,50 +183,68 @@ def _count_logged() -> int:
 
 def _verify_signature(payload: bytes, signature_header: Optional[str]) -> Dict[str, Any]:
     """
-    Verify the Stripe-Signature header.
+    Verify the Stripe-Signature header when WEBHOOK_SECRET is configured.
 
-    Returns a dict with:
-      verified: bool
-      mode: "signed" | "dev"
-      event: parsed event dict (on success)
-      error: str (on failure)
+    Returns a dict with verified, mode, event, and a generic client_error if any.
     """
     if not WEBHOOK_SECRET:
-        # Dev / unsigned mode — parse JSON directly, no verification
-        try:
-            event_dict = json.loads(payload)
-        except Exception as exc:
-            return {"verified": False, "mode": "dev", "event": None,
-                    "error": f"dev-mode JSON parse failed: {exc}"}
-        return {"verified": True, "mode": "dev", "event": event_dict, "error": None}
+        return {
+            "verified": False,
+            "mode": "signed",
+            "event": None,
+            "client_error": None,
+            "service_unconfigured": True,
+        }
 
     if not signature_header:
-        return {"verified": False, "mode": "signed", "event": None,
-                "error": "missing Stripe-Signature header"}
+        return {
+            "verified": False,
+            "mode": "signed",
+            "event": None,
+            "client_error": INVALID_SIGNATURE_DETAIL,
+            "service_unconfigured": False,
+        }
 
     try:
         event = stripe.Webhook.construct_event(
             payload=payload,
             sig_header=signature_header,
             secret=WEBHOOK_SECRET,
+            tolerance=WEBHOOK_TOLERANCE_SECONDS,
         )
-        return {"verified": True, "mode": "signed", "event": event,
-                "error": None}
-    except stripe.error.SignatureVerificationError as exc:
-        return {"verified": False, "mode": "signed", "event": None,
-                "error": f"signature verification failed: {exc}"}
-    except Exception as exc:
-        return {"verified": False, "mode": "signed", "event": None,
-                "error": f"verification error: {exc}"}
+        return {
+            "verified": True,
+            "mode": "signed",
+            "event": event,
+            "client_error": None,
+            "service_unconfigured": False,
+        }
+    except stripe.error.SignatureVerificationError:
+        return {
+            "verified": False,
+            "mode": "signed",
+            "event": None,
+            "client_error": INVALID_SIGNATURE_DETAIL,
+            "service_unconfigured": False,
+        }
+    except Exception:
+        return {
+            "verified": False,
+            "mode": "signed",
+            "event": None,
+            "client_error": INVALID_SIGNATURE_DETAIL,
+            "service_unconfigured": False,
+        }
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────
 
 @app.get("/health")
 async def health() -> HealthResponse:
+    mode = _current_mode(app)
     return HealthResponse(
         status="healthy",
-        mode="signed" if WEBHOOK_SECRET else "dev",
+        mode=mode,
         timestamp=_utcnow(),
         events_logged=_count_logged(),
     )
@@ -170,24 +255,35 @@ async def stripe_webhook(
     request: Request,
     stripe_signature: Optional[str] = Header(None, alias="Stripe-Signature"),
 ):
-    """Main webhook endpoint. Verifies signature (or dev mode), logs the event."""
-    raw_body = await request.body()
+    """Main webhook endpoint. Requires STRIPE_WEBHOOK_SECRET and a valid signature."""
+    if not WEBHOOK_SECRET:
+        logger.error(
+            "Rejected webhook: STRIPE_WEBHOOK_SECRET is not configured (fail closed)."
+        )
+        raise HTTPException(
+            status_code=503,
+            detail="Webhook signature verification is not configured",
+        )
 
+    raw_body = await request.body()
     result = _verify_signature(raw_body, stripe_signature)
 
     if not result["verified"]:
-        logger.error("🚫  Event rejected: %s", result["error"])
-        raise HTTPException(status_code=400, detail=result["error"])
+        if result.get("service_unconfigured"):
+            raise HTTPException(
+                status_code=503,
+                detail="Webhook signature verification is not configured",
+            )
+        logger.error("%s", INVALID_SIGNATURE_LOG)
+        raise HTTPException(status_code=400, detail=INVALID_SIGNATURE_DETAIL)
 
     event_obj = result["event"]
     mode = result["mode"]
 
-    # Normalise: construct_event returns a Stripe Event object; dev mode returns a dict
     if isinstance(event_obj, stripe.Event):
         event_id = event_obj.id
         event_type = event_obj.type
-        event_data = event_obj.data.object  # dict-like
-        # stripe-python >=7: _to_dict_recursive(); older: to_dict_recursive()
+        event_data = event_obj.data.object
         if hasattr(event_obj, "_to_dict_recursive"):
             event_dict = event_obj._to_dict_recursive()
         elif hasattr(event_obj, "to_dict_recursive"):
@@ -205,7 +301,6 @@ async def stripe_webhook(
         event_data = {}
         event_dict = {"raw": str(event_obj)}
 
-    # Build the log record
     record: Dict[str, Any] = {
         "event_id": event_id,
         "type": event_type,
@@ -220,11 +315,19 @@ async def stripe_webhook(
     _append_event(record)
 
     if event_type in HANDLED_EVENT_TYPES:
-        logger.info("✅  Handled event %s (%s) — logged to %s",
-                     event_id, event_type, EVENTS_LOG_PATH)
+        logger.info(
+            "Handled event %s (%s) — logged to %s",
+            event_id,
+            event_type,
+            EVENTS_LOG_PATH,
+        )
     else:
-        logger.info("📝  Event %s (%s) logged (unhandled type) — %s",
-                     event_id, event_type, EVENTS_LOG_PATH)
+        logger.info(
+            "Event %s (%s) logged (unhandled type) — %s",
+            event_id,
+            event_type,
+            EVENTS_LOG_PATH,
+        )
 
     return {
         "status": "received",
@@ -234,46 +337,25 @@ async def stripe_webhook(
     }
 
 
-@app.post("/webhook/dev")
-async def stripe_webhook_dev(request: Request):
-    """
-    Convenience dev-only endpoint that accepts raw JSON without any signature.
-    Useful for quick smoke tests when no Stripe-Signature is available.
-    Works even when WEBHOOK_SECRET is set (for testing the logging path).
-    """
-    raw_body = await request.body()
-    try:
-        event_dict = json.loads(raw_body)
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail=f"JSON parse failed: {exc}")
-
-    event_id = event_dict.get("id", "evt_dev_unknown")
-    event_type = event_dict.get("type", "unknown")
-    event_data = event_dict.get("data", {}).get("object", {})
-
-    record: Dict[str, Any] = {
-        "event_id": event_id,
-        "type": event_type,
-        "mode": "dev-bypass",
-        "verified": False,
-        "received_at": _utcnow(),
-        "account": os.getenv("STRIPE_ACCOUNT_ID", ""),
-        "data": event_data,
-        "raw_event": event_dict,
-    }
-    _append_event(record)
-    logger.info("🔧  Dev-bypass event %s (%s) logged.", event_id, event_type)
-    return {"status": "received", "event_id": event_id, "type": event_type, "mode": "dev-bypass"}
-
-
 # ── Entrypoint ────────────────────────────────────────────────────────────────
 
 def main():
     """Run the receiver with uvicorn."""
     import uvicorn
-    logger.info("Starting Stripe webhook receiver on 127.0.0.1:%d (mode: %s)",
-                WEBHOOK_PORT, "signed" if WEBHOOK_SECRET else "dev")
-    uvicorn.run(app, host="127.0.0.1", port=WEBHOOK_PORT, log_level="info")
+
+    mode = assert_startup_configuration()
+    logger.info(
+        "Starting Stripe webhook receiver on %s:%d (mode: %s)",
+        WEBHOOK_BIND_HOST,
+        WEBHOOK_PORT,
+        mode,
+    )
+    uvicorn.run(
+        app,
+        host=WEBHOOK_BIND_HOST,
+        port=WEBHOOK_PORT,
+        log_level="info",
+    )
 
 
 if __name__ == "__main__":
